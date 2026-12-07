@@ -80,7 +80,7 @@ svg {
   display: grid;
   grid-template-columns: 1fr auto;
   grid-template-areas:
-    "brand role"
+    "brand tools"
     "nav nav";
   align-items: center;
   gap: var(--space-3) var(--space-4);
@@ -144,10 +144,6 @@ svg {
   white-space: nowrap;
 }
 
-.app-nav__link[hidden] {
-  display: none; /* enlace que no corresponde al rol actual */
-}
-
 .app-nav__link:hover {
   background: rgb(255 255 255 / 0.1);
 }
@@ -159,7 +155,7 @@ svg {
 
 /* Botón píldora para alternar Usuario / Supervisor */
 .role-toggle {
-  grid-area: role;
+  flex: none;
   min-height: 2.5rem;
   padding: 0 var(--space-4);
   border: 1px solid rgb(255 255 255 / 0.85);
@@ -226,16 +222,9 @@ svg {
 }
 
 /* ==========================================================
-   ≥ 640px — Tablet: marca, nav y botón en una sola fila
+   ≥ 640px — Tablet: navegación centrada en su propia fila
    ========================================================== */
 @media (min-width: 640px) {
-  .app-header__inner {
-    grid-template-columns: auto 1fr auto;
-    grid-template-areas: "brand nav role";
-    min-height: 5.5rem;
-    padding-block: var(--space-4);
-  }
-
   .app-nav {
     justify-content: center;
   }
@@ -266,5 +255,18 @@ svg {
 
   .app-content {
     padding-top: 2rem;
+  }
+}
+
+/* ==========================================================
+   ≥ 1200px — Escritorio amplio (Figma): marca, nav y
+   herramientas (Mi sangre · campana · rol) en una sola fila
+   ========================================================== */
+@media (min-width: 75rem) {
+  .app-header__inner {
+    grid-template-columns: auto 1fr auto;
+    grid-template-areas: "brand nav tools";
+    min-height: 5.5rem;
+    padding-block: var(--space-4);
   }
 }

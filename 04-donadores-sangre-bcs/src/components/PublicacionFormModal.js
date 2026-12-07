@@ -7,6 +7,7 @@ import { openModal } from "./Modal.js";
 import { ICONS } from "./icons.js";
 import { getHospitales } from "../services/hospitalesService.js";
 import { crearPublicacion, actualizarPublicacion } from "../services/publicacionesService.js";
+import { alertarNuevaCampana } from "../services/alertasService.js";
 import { MUNICIPIOS, TIPOS_PUBLICACION, CATEGORIAS_ARTICULO } from "../utils/constants.js";
 import { escapeHtml } from "../utils/format.js";
 import { fechaISO } from "../utils/fechas.js";
@@ -224,6 +225,8 @@ export async function abrirFormularioPublicacion({ publicacion = null, onGuardad
           const guardada = publicacion
             ? await actualizarPublicacion(publicacion.id, datos)
             : await crearPublicacion(datos);
+          // Campaña NUEVA → alerta en la campana del header + notificación nativa
+          if (!publicacion && guardada.tipo === CAMPANA) alertarNuevaCampana(guardada);
           const tipoTexto = guardada.tipo === ARTICULO ? "El artículo" : "La campaña";
           close();
           onGuardado?.(

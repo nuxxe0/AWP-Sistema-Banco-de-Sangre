@@ -42,6 +42,8 @@ export const ICONS = {
   share: icon(
     '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>',
   ),
+  bell: icon('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>'),
+  droplet: `<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.25c-.28 0-.55.13-.73.36C9.7 4.67 5 10.86 5 15a7 7 0 0 0 14 0c0-4.14-4.7-10.33-6.27-12.39a.92.92 0 0 0-.73-.36Z"/></svg>`,
   arrowRight: icon('<path d="M5 12h14M12 5l7 7-7 7"/>'),
   wrench: icon(
     '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76Z"/>',

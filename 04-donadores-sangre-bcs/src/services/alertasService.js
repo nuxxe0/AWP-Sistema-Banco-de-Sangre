@@ -1,0 +1,197 @@
+// Alertas para donadores (campana del header) y notificaciones nativas.
+//
+// Preferencia ANÓNIMA en este dispositivo (localStorage, sin datos personales):
+//   dona-bcs:mi-sangre → { tipoSangre: "O-" | null, municipio: "" | "La Paz" … }
+// Historial de alertas:
+//   dona-bcs:alertas   → [{ id, clave, tipo, titulo, texto, url, creadaEn, leida }]
+//
+// Se genera una alerta cuando:
+//   - el Supervisor VERIFICA una solicitud cuyo paciente puede recibir sangre
+//     del tipo elegido (compatibilidad de glóbulos rojos);
+//   - el Supervisor publica una CAMPAÑA nueva.
+// En ambos casos se respeta el municipio elegido ("" = todos).
+//
+// Nota: sin backend, la alerta solo llega a este navegador (demo en un mismo
+// equipo). Con API real se enviaría como Web Push desde el servidor.
+import { TIPOS_SANGRE, MUNICIPIOS, URGENCIAS } from "../utils/constants.js";
+import { fechaLegible, hora12 } from "../utils/fechas.js";
+
+const PREF_KEY = "dona-bcs:mi-sangre";
+const ALERTAS_KEY = "dona-bcs:alertas";
+const MAX_ALERTAS = 30;
+
+/** Tipo del DONADOR → tipos de PACIENTE que pueden recibir sus glóbulos rojos. */
+export const PUEDE_DONAR_A = Object.freeze({
+  "O-": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
+  "O+": ["O+", "A+", "B+", "AB+"],
+  "A-": ["A-", "A+", "AB-", "AB+"],
+  "A+": ["A+", "AB+"],
+  "B-": ["B-", "B+", "AB-", "AB+"],
+  "B+": ["B+", "AB+"],
+  "AB-": ["AB-", "AB+"],
+  "AB+": ["AB+"],
+});
+
+export const esCompatible = (donante, paciente) => Boolean(PUEDE_DONAR_A[donante]?.includes(paciente));
+
+/* ───────────── Almacenamiento ───────────── */
+
+function leer(key, porDefecto) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? porDefecto;
+  } catch {
+    return porDefecto;
+  }
+}
+
+function guardar(key, valor) {
+  try {
+    localStorage.setItem(key, JSON.stringify(valor));
+  } catch {
+    /* almacenamiento lleno o bloqueado: la alerta solo vive en esta sesión */
+  }
+}
+
+const emitir = (nombre) => {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent(nombre));
+};
+
+/* ───────────── Preferencias ───────────── */
+
+export function getPreferencias() {
+  const p = leer(PREF_KEY, {});
+  return {
+    tipoSangre: TIPOS_SANGRE.includes(p.tipoSangre) ? p.tipoSangre : null,
+    municipio: MUNICIPIOS.includes(p.municipio) ? p.municipio : "",
+  };
+}
+
+export function setPreferencias({ tipoSangre = null, municipio = "" }) {
+  const p = {
+    tipoSangre: TIPOS_SANGRE.includes(tipoSangre) ? tipoSangre : null,
+    municipio: MUNICIPIOS.includes(municipio) ? municipio : "",
+  };
+  guardar(PREF_KEY, p);
+  emitir("alertas:preferencias");
+  return p;
+}
+
+/* ───────────── Historial ───────────── */
+
+export const getAlertas = () => leer(ALERTAS_KEY, []);
+
+export const contarNoLeidas = () => getAlertas().filter((a) => !a.leida).length;
+
+export function marcarLeida(id) {
+  guardar(ALERTAS_KEY, getAlertas().map((a) => (String(a.id) === String(id) ? { ...a, leida: true } : a)));
+  emitir("alertas:cambio");
+}
+
+export function marcarTodasLeidas() {
+  guardar(ALERTAS_KEY, getAlertas().map((a) => ({ ...a, leida: true })));
+  emitir("alertas:cambio");
+}
+
+function agregarAlerta({ clave, tipo, titulo, texto, url }) {
+  const alertas = getAlertas();
+  if (alertas.some((a) => a.clave === clave)) return null; // no duplicar la misma alerta
+  const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+  const alerta = { id, clave, tipo, titulo, texto, url, creadaEn: new Date().toISOString(), leida: false };
+  guardar(ALERTAS_KEY, [alerta, ...alertas].slice(0, MAX_ALERTAS));
+  emitir("alertas:cambio");
+  mostrarNotificacionNativa(alerta);
+  return alerta;
+}
+
+/* ───────────── Disparadores (los llaman las acciones del Supervisor) ───────────── */
+
+/**
+ * Solicitud recién VERIFICADA. Solo usa datos públicos (nunca teléfono ni
+ * comprobante) y no incluye el nombre del paciente: la notificación puede
+ * verse en la pantalla bloqueada.
+ */
+export function alertarSolicitudVerificada(s) {
+  try {
+    const { tipoSangre, municipio } = getPreferencias();
+    if (!s || !tipoSangre || !esCompatible(tipoSangre, s.tipoSangre)) return null;
+    if (municipio && s.municipio !== municipio) return null;
+    const mismoTipo = s.tipoSangre === tipoSangre;
+    return agregarAlerta({
+      clave: `solicitud-${s.id}`,
+      tipo: "solicitud",
+      titulo: `Se necesita sangre ${s.tipoSangre}${mismoTipo ? "" : ` · compatible con tu ${tipoSangre}`}`,
+      texto: `${URGENCIAS[s.urgencia]?.etiqueta ?? "Solicitud verificada"} · ${s.hospital}, ${s.municipio}`,
+      url: `/?tipo=${encodeURIComponent(s.tipoSangre)}`,
+    });
+  } catch (error) {
+    console.warn("No se pudo generar la alerta:", error);
+    return null;
+  }
+}
+
+/** Campaña NUEVA publicada en Información y Campañas. */
+export function alertarNuevaCampana(c) {
+  try {
+    const { municipio } = getPreferencias();
+    if (!c || (municipio && c.municipio !== municipio)) return null;
+    return agregarAlerta({
+      clave: `campana-${c.id}`,
+      tipo: "campana",
+      titulo: `Nueva campaña: ${c.titulo}`,
+      texto: `${fechaLegible(c.fecha)} · ${hora12(c.horaInicio)} - ${hora12(c.horaFin)} · ${c.sede}`,
+      url: `/informacion-campanas?campana=${encodeURIComponent(c.id)}`,
+    });
+  } catch (error) {
+    console.warn("No se pudo generar la alerta:", error);
+    return null;
+  }
+}
+
+/* ───────────── Notificaciones del navegador ───────────── */
+
+export const notificacionesSoportadas = () => typeof window !== "undefined" && "Notification" in window;
+
+/** "granted" | "denied" | "default" | "unsupported" */
+export const estadoPermiso = () => (notificacionesSoportadas() ? Notification.permission : "unsupported");
+
+/** Debe llamarse desde un clic del usuario (los navegadores lo exigen). */
+export async function pedirPermiso() {
+  if (!notificacionesSoportadas()) return "unsupported";
+  if (Notification.permission !== "default") return Notification.permission;
+  try {
+    return await Notification.requestPermission();
+  } catch {
+    return Notification.permission;
+  }
+}
+
+const navegar = (url) => window.dispatchEvent(new CustomEvent("app:navigate", { detail: { url } }));
+
+async function mostrarNotificacionNativa(alerta) {
+  if (estadoPermiso() !== "granted") return;
+  const opciones = {
+    body: alerta.texto,
+    tag: alerta.clave,
+    icon: `${import.meta.env.BASE_URL}icons/icon-192.png`,
+    badge: `${import.meta.env.BASE_URL}icons/icon-192.png`,
+    data: { url: alerta.url },
+  };
+  try {
+    // Con service worker (PWA instalada / Android): ServiceWorkerRegistration.showNotification
+    const registro = await navigator.serviceWorker?.getRegistration?.();
+    if (registro) {
+      await registro.showNotification(alerta.titulo, opciones);
+      return;
+    }
+    // Sin service worker (escritorio): new Notification
+    const n = new Notification(alerta.titulo, opciones);
+    n.onclick = () => {
+      window.focus();
+      marcarLeida(alerta.id);
+      navegar(alerta.url);
+      n.close();
+    };
+  } catch (error) {
+    console.warn("No se pudo mostrar la notificación del navegador:", error.message);
+  }
+}

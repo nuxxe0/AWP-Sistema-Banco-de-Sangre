@@ -19,21 +19,27 @@ Copia `.env.example` a `.env` y define `VITE_API_URL` para usar la API REST. Si 
 ```
 index.html                 App Shell (header, #app-content, footer)
 public/data/solicitudes.json   Datos semilla relacionales (municipios, hospitales, pacientes, solicitudes)
+public/data/publicaciones.json Datos semilla de campañas y artículos
 src/main.js                Entrada: estilos globales, shell y rutas
-src/router/router.js       Router SPA con History API (rutas por rol)
-src/components/            AppShell, SolicitudCard, ModuloEnDesarrollo, icons
-src/services/              apiClient (VITE_API_URL), solicitudesService (REST), localDb (respaldo), roleService
+src/router/router.js       Router SPA con History API
+src/components/            AppShell, HeaderAlertas, tarjetas, modales e icons
+src/services/              apiClient (VITE_API_URL), servicios REST, localDb (respaldo), alertas, roleService
 src/views/                 Una vista por ruta
-src/styles/                variables, shell, main y views/ (un CSS por vista)
+src/styles/                variables, shell, main, header-alertas y views/ (un CSS por vista)
 ```
 
-## Estado de los módulos
+## Módulos
 
 | Ruta | Módulo | Estado |
 |---|---|---|
-| `/` | Inicio: alertas urgentes | ✅ Funcional |
-| `/registrar-paciente` | Registrar paciente | 🚧 En desarrollo |
-| `/quiero-ser-donador` | Quiero ser Donador (rol Usuario) | 🚧 En desarrollo |
-| `/informacion-campanas` | Información y Campañas (rol Supervisor) | 🚧 En desarrollo |
+| `/` | Inicio: solicitudes verificadas y revisión del Supervisor | ✅ Funcional |
+| `/registrar-paciente` | Registrar solicitud de paciente | ✅ Funcional |
+| `/informacion-campanas` | Información y Campañas de Donación | ✅ Funcional |
 
-El botón **Usuario / Supervisor** del header alterna el rol. En modo Supervisor aparecen los KPIs y los botones de las tarjetas.
+El botón **Usuario / Supervisor** del header alterna el rol.
+
+### Alertas del header
+
+- **Mi sangre**: el donador elige su tipo de sangre (y, opcional, su municipio). Se guarda anónimamente en `localStorage` y se pide permiso de notificaciones.
+- **Campana**: muestra las alertas con un contador de no leídas. Se genera una alerta (y una notificación nativa si hay permiso) cuando el Supervisor verifica una solicitud compatible con ese tipo de sangre o publica una campaña nueva.
+- Sin backend, las alertas llegan solo al mismo navegador. Con API, el siguiente paso sería Web Push desde el servidor.

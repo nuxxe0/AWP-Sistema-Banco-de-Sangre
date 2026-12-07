@@ -4,14 +4,15 @@
 import "./styles/variables.css";
 import "./styles/shell.css";
 import "./styles/main.css";
+import "./styles/header-alertas.css";
 
 import Router from "./router/router.js";
 import { mountAppShell, setActiveLink } from "./components/AppShell.js";
-import { ROLES } from "./services/roleService.js";
 
 const APP_NAME = "Dona BCS";
 
-// `roles`: la ruta solo existe para esos roles (si no, se redirige a Inicio).
+// Las 3 vistas existen para ambos roles. El router admite `roles: [...]`
+// para limitar una ruta a ciertos roles (si no, redirige a Inicio).
 const routes = [
   {
     path: "/",
@@ -22,12 +23,6 @@ const routes = [
     path: "/registrar-paciente",
     title: "Registrar paciente",
     load: () => import("./views/RegistrarPacienteView.js"),
-  },
-  {
-    path: "/quiero-ser-donador",
-    title: "Quiero ser Donador",
-    roles: [ROLES.USUARIO],
-    load: () => import("./views/QuieroSerDonadorView.js"),
   },
   {
     path: "/informacion-campanas",

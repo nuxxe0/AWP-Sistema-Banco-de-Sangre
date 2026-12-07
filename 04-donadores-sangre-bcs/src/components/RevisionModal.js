@@ -5,6 +5,7 @@
 import { openModal } from "./Modal.js";
 import SolicitudDetalle from "./SolicitudDetalle.js";
 import { getSolicitud, verificarSolicitud, rechazarSolicitud, eliminarSolicitud } from "../services/solicitudesService.js";
+import { alertarSolicitudVerificada } from "../services/alertasService.js";
 import { dataUrlABlobUrl } from "../utils/files.js";
 import { ESTADOS } from "../utils/constants.js";
 
@@ -58,7 +59,8 @@ export async function abrirRevision(id, onCambio) {
 
         if (accion === "aceptar") {
           ejecutar(
-            () => verificarSolicitud(solicitud.id),
+            // Al publicarla, avisa en la campana si es compatible con "Mi sangre"
+            async () => alertarSolicitudVerificada(await verificarSolicitud(solicitud.id)),
             `Solicitud de ${solicitud.paciente} verificada y publicada en Inicio.`,
           );
         }

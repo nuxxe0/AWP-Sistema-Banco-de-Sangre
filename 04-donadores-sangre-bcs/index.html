@@ -32,12 +32,15 @@
       <nav class="app-nav" aria-label="Navegación principal">
         <a class="app-nav__link" href="/" data-link data-path="/">Inicio</a>
         <a class="app-nav__link" href="/registrar-paciente" data-link data-path="/registrar-paciente">Registrar paciente</a>
-        <a class="app-nav__link" href="/quiero-ser-donador" data-link data-path="/quiero-ser-donador" data-role-link>Quiero ser Donador</a>
         <a class="app-nav__link" href="/informacion-campanas" data-link data-path="/informacion-campanas">Información y Campañas</a>
       </nav>
 
-      <button type="button" class="role-toggle" data-role-toggle
-              title="Cambiar entre modo Usuario y modo Supervisor">Usuario</button>
+      <div class="header-tools">
+        <!-- "Mi sangre" y campana de alertas: los monta HeaderAlertas.js -->
+        <div class="header-alertas" data-header-alertas></div>
+        <button type="button" class="role-toggle" data-role-toggle
+                title="Cambiar entre modo Usuario y modo Supervisor">Usuario</button>
+      </div>
     </div>
   </header>
 
