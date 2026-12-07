@@ -1,0 +1,67 @@
+/* ==========================================================
+   variables.css — Tokens de diseño (fuente: Figma "Dona BCS")
+   ========================================================== */
+:root {
+  /* Marca */
+  --color-primary: #b91c1c;
+  --color-primary-dark: #991b1b;
+  --color-primary-soft: #fdecec; /* círculo de tipo no crítico */
+  --color-primary-tint: #fef4f4; /* franja de paciente */
+  --color-primary-border: #f3c4c4; /* borde de tarjetas críticas */
+  --color-progress-high: #d9666b; /* barra de prioridad alta */
+
+  /* Neutros */
+  --color-bg: #f8f9fb;
+  --color-surface: #ffffff;
+  --color-border: #e5e7eb;
+  --color-text: #1f2937;
+  --color-text-strong: #111827;
+  --color-muted: #6b7280;
+  --color-chip: #f3f4f6;
+  --color-track: #eef0f3;
+
+  /* Estados */
+  --color-success: #15803d;
+  --color-success-soft: #f0fdf4;
+  --color-focus: #2563eb;
+
+  /* Tipografía */
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.8125rem;
+  --text-base: 0.9375rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.5rem;
+
+  /* Espaciado */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Forma */
+  --radius-sm: 0.375rem;
+  --radius: 0.625rem;
+  --radius-lg: 1rem;
+  --radius-pill: 999rem;
+  --shadow-card: 0 0.0625rem 0.125rem rgb(16 24 40 / 0.04);
+
+  /* Layout */
+  --content-max: 80rem;
+  --gutter: var(--space-4);
+}
+
+@media (min-width: 640px) {
+  :root {
+    --gutter: var(--space-5);
+  }
+}
+
+@media (min-width: 1024px) {
+  :root {
+    --gutter: 5rem;
+  }
+}
