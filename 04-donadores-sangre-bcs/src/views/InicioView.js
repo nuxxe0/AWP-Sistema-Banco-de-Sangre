@@ -4,6 +4,8 @@ import {
   getSolicitudesVerificadas,
   getSolicitudesPendientes,
   calcularKpis,
+  actualizarUnidadesReunidas,
+  completarSolicitud,
 } from "../services/solicitudesService.js";
 import { isSupervisor } from "../services/roleService.js";
 import SolicitudCard from "../components/SolicitudCard.js";
@@ -75,7 +77,7 @@ function renderKpis() {
     <ul class="kpis" aria-label="Indicadores">
       ${kpi(activas, "Alertas activas", ICONS.activity)}
       ${kpi(criticas, "Críticas", ICONS.alertTriangle, true)}
-      ${kpi(faltantes, "Solicitudes faltantes", ICONS.bloodBag)}
+      ${kpi(faltantes, "Unidades faltantes", ICONS.bloodBag)}
     </ul>`;
 }
 
@@ -219,14 +221,78 @@ export function afterRender(root) {
       return;
     }
 
-    // Supervisor: "Editar paciente" / "Revisar solicitud" → modal con detalle completo
-    const boton = event.target.closest("[data-action='detalle']");
-    if (boton && isSupervisor()) {
-      await abrirRevision(boton.dataset.id, async (mensaje) => {
+    if (!isSupervisor()) return;
+
+    // Supervisor: − / + de unidades reunidas en la tarjeta
+    const stepper = event.target.closest("[data-unidades-delta]");
+    if (stepper) {
+      await ajustarUnidades(stepper.dataset.id, Number(stepper.dataset.unidadesDelta));
+      return;
+    }
+
+    // Supervisor: meta cubierta → "Marcar como completada"
+    const completar = event.target.closest("[data-action='completar']");
+    if (completar) {
+      const s = state.activas.find((x) => String(x.id) === completar.dataset.id);
+      if (!s || !window.confirm(`¿Marcar como completada la solicitud de ${s.paciente}? Dejará de mostrarse en Inicio.`)) return;
+      try {
+        await completarSolicitud(s.id);
         await cargarDatos();
         pintar();
-        mostrarAviso(mensaje);
-      });
+        mostrarAviso(`Solicitud de ${s.paciente} marcada como completada: la meta de unidades se cubrió.`);
+      } catch (error) {
+        mostrarAviso(error.message);
+      }
+      return;
+    }
+
+    // Supervisor: "Editar paciente" / "Revisar solicitud" → modal con detalle completo
+    const boton = event.target.closest("[data-action='detalle']");
+    if (boton) {
+      await abrirRevision(
+        boton.dataset.id,
+        async (mensaje) => {
+          await cargarDatos();
+          pintar();
+          mostrarAviso(mensaje);
+        },
+        { onActualizada: reemplazarSolicitud },
+      );
     }
   });
+
+  /** Sustituye una solicitud activa: recalcula KPIs y repinta SOLO su tarjeta. */
+  function reemplazarSolicitud(s, { enfocarDelta } = {}) {
+    const i = state.activas.findIndex((x) => String(x.id) === String(s.id));
+    if (i === -1) return;
+    state.activas[i] = s;
+    kpis.innerHTML = renderKpis();
+    const selector = `[data-solicitud-id="${CSS.escape(String(s.id))}"]`;
+    const tarjeta = grid.querySelector(selector);
+    if (!tarjeta || state.vista !== "activas") return;
+    tarjeta.outerHTML = SolicitudCard(s, { variante: "supervisor" });
+    if (enfocarDelta !== undefined) {
+      const nueva = grid.querySelector(selector);
+      const mismo = nueva.querySelector(`[data-unidades-delta="${enfocarDelta}"]:not(:disabled)`);
+      (mismo ?? nueva.querySelector("[data-unidades-delta]:not(:disabled), [data-action='completar']"))?.focus();
+    }
+  }
+
+  const guardando = new Set(); // evita clics simultáneos sobre la misma tarjeta
+  async function ajustarUnidades(id, delta) {
+    const s = state.activas.find((x) => String(x.id) === String(id));
+    if (!s || guardando.has(s.id)) return;
+    guardando.add(s.id);
+    try {
+      const actualizada = await actualizarUnidadesReunidas(s.id, s.unidadesReunidas + delta);
+      reemplazarSolicitud(actualizada, { enfocarDelta: delta });
+      if (actualizada.metaCubierta && !s.metaCubierta) {
+        mostrarAviso(`¡Meta cubierta! La solicitud de ${actualizada.paciente} ya reunió ${actualizada.unidadesRequeridas} unidades.`);
+      }
+    } catch (error) {
+      mostrarAviso(error.message);
+    } finally {
+      guardando.delete(s.id);
+    }
+  }
 }
