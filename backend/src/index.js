@@ -9,17 +9,33 @@ import catalogos from "./routes/catalogos.js";
 import suscripciones from "./routes/suscripciones.js";
 
 const PORT = Number(process.env.PORT) || 3001;
-const ORIGENES = (process.env.CORS_ORIGIN ?? "http://localhost:5173,http://127.0.0.1:5173")
-  .split(",")
-  .map((o) => o.trim())
-  .filter(Boolean);
+// CORS: localhost (dev y preview de Vite) siempre permitido + los orígenes de
+// CORS_ORIGIN (separados por comas; se ignora la "/" final, p. ej. el dominio
+// de Vercel) + los deploys de preview de Vercel de este proyecto.
+const LOCALES = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"];
+const ORIGENES = [
+  ...new Set([
+    ...LOCALES,
+    ...(process.env.CORS_ORIGIN ?? "")
+      .split(",")
+      .map((o) => o.trim().replace(/\/+$/, ""))
+      .filter(Boolean),
+  ]),
+];
+// Nombre del proyecto en Vercel (VERCEL_PROJECT, por defecto "dona-bcs"):
+// acepta https://dona-bcs.vercel.app y https://dona-bcs-<lo-que-sea>.vercel.app
+const PROYECTO_VERCEL = (process.env.VERCEL_PROJECT ?? "dona-bcs").trim().toLowerCase();
+const PREVIEW_VERCEL = PROYECTO_VERCEL
+  ? new RegExp(`^https://${PROYECTO_VERCEL.replace(/[^a-z0-9-]/g, "")}(-[a-z0-9-]+)?\\.vercel\\.app$`)
+  : null;
+const origenPermitido = (origen) => !origen || ORIGENES.includes(origen) || Boolean(PREVIEW_VERCEL?.test(origen));
 
 const app = express();
 app.disable("x-powered-by");
 
 app.use(
   cors({
-    origin: (origen, listo) => listo(null, !origen || ORIGENES.includes(origen)),
+    origin: (origen, listo) => listo(null, origenPermitido(origen)),
     methods: ["GET", "POST", "PUT", "DELETE"],
   }),
 );
@@ -67,5 +83,5 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`API Dona BCS escuchando en http://localhost:${PORT}/api (CORS: ${ORIGENES.join(", ")})`);
+  console.log(`API Dona BCS escuchando en http://localhost:${PORT}/api (CORS: ${ORIGENES.join(", ")}${PREVIEW_VERCEL ? ` + ${PREVIEW_VERCEL.source}` : ""})`);
 });
