@@ -58,10 +58,9 @@ export function datosCompartirSolicitud(s) {
     `• Puede recibir de: ${textoRecibeDe(s.tipoSangre)}`,
     `• Unidades faltantes: ${faltantes} de ${s.unidadesRequeridas}`,
     `• Horario: ${s.horario}`,
-    "Consulta los detalles en Dona BCS:",
+    `Consulta los detalles en Dona BCS: ${url}`,
   ].join("\n");
-  // Sin menú nativo se copia todo (título, texto y enlace) al portapapeles
-  return { title, text, url, copia: `${title}\n\n${text}\n${url}` };
+  return { title, text, url };
 }
 
 // Botón circular solo con ícono, a la derecha de los badges de la cabecera

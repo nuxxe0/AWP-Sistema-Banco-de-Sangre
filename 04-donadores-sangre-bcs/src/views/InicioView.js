@@ -8,7 +8,26 @@ import {
   completarSolicitud,
 } from "../services/solicitudesService.js";
 import { isSupervisor } from "../services/roleService.js";
-import SolicitudCard from "../components/SolicitudCard.js";
+import SolicitudCard, { datosCompartirSolicitud } from "../components/SolicitudCard.js";
+import { copiarYCompartir } from "../utils/share.js";
+
+/** Toast discreto abajo al centro (visible aunque la página esté desplazada). */
+let toastTimer = null;
+function mostrarToast(mensaje, tipo = "ok") {
+  let toast = document.querySelector(".inicio-toast");
+  if (!toast) {
+    toast = document.createElement("div");
+    toast.className = "inicio-toast";
+    toast.setAttribute("role", "status");
+    toast.setAttribute("aria-live", "polite");
+    document.body.append(toast);
+  }
+  toast.textContent = mensaje;
+  toast.classList.toggle("inicio-toast--error", tipo === "error");
+  toast.classList.add("is-visible");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 3000);
+}
 import { abrirRevision } from "../components/RevisionModal.js";
 import { ICONS } from "../components/icons.js";
 import { MUNICIPIOS, TIPOS_SANGRE } from "../utils/constants.js";
@@ -227,6 +246,20 @@ export function afterRender(root) {
       pintar();
       escribirUrl();
       head.querySelector(`[data-vista="${state.vista}"]`)?.focus();
+      return;
+    }
+
+    // Compartir (Usuario y Supervisor): menú nativo o, si no hay, copiar al portapapeles
+    const botonCompartir = event.target.closest("[data-action='compartir']");
+    if (botonCompartir) {
+      const s = state.activas.find((x) => String(x.id) === botonCompartir.dataset.id);
+      if (!s) return;
+      // Copia el texto completo (toast) y, si existe, abre también el menú nativo
+      const { copiado, compartido } = await copiarYCompartir(datosCompartirSolicitud(s));
+      if (copiado) mostrarToast("Datos de la solicitud copiados al portapapeles");
+      else if (compartido !== "compartido" && compartido !== "cancelado") {
+        mostrarToast("No se pudo copiar la solicitud en este navegador", "error");
+      }
       return;
     }
 
