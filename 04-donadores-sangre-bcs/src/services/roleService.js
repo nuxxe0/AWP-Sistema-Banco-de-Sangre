@@ -1,28 +1,18 @@
 // Rol activo de la interfaz: "usuario" o "supervisor".
-// Se guarda en localStorage y se avisa con el evento "role:change" para que
-// el shell y el router reaccionen. (Sin autenticación en esta etapa: el
-// botón de rol sirve para demostrar ambas vistas del diseño.)
-
-const STORAGE_KEY = "dona-bcs:rol";
+// Ya no hay botón de prueba: el rol es "supervisor" solo con una sesión
+// iniciada en /#/supervisor (authService.js, token en sessionStorage).
+// Los cambios se avisan con el evento "role:change" (lo emite authService).
+import { haySesion } from "./authService.js";
 
 export const ROLES = Object.freeze({ USUARIO: "usuario", SUPERVISOR: "supervisor" });
 
-export function getRole() {
-  try {
-    return localStorage.getItem(STORAGE_KEY) === ROLES.SUPERVISOR ? ROLES.SUPERVISOR : ROLES.USUARIO;
-  } catch {
-    return ROLES.USUARIO;
-  }
+// Limpieza: el antiguo selector de prueba guardaba el rol en localStorage
+try {
+  localStorage.removeItem("dona-bcs:rol");
+} catch {
+  /* sin almacenamiento */
 }
 
-export function setRole(role) {
-  const next = role === ROLES.SUPERVISOR ? ROLES.SUPERVISOR : ROLES.USUARIO;
-  try {
-    localStorage.setItem(STORAGE_KEY, next);
-  } catch {
-    /* sin almacenamiento: el rol dura hasta recargar */
-  }
-  window.dispatchEvent(new CustomEvent("role:change", { detail: { role: next } }));
-}
+export const getRole = () => (haySesion() ? ROLES.SUPERVISOR : ROLES.USUARIO);
 
 export const isSupervisor = () => getRole() === ROLES.SUPERVISOR;

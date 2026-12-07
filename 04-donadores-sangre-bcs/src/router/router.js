@@ -19,6 +19,8 @@ export function go(path, { replace = false } = {}) {
  *   "route:start" y "route:change".
  * - Una ruta con `roles` solo está disponible para esos roles; si el rol no
  *   coincide, redirige a Inicio.
+ * - Acepta también rutas con hash: /#/supervisor equivale a /supervisor
+ *   (funciona en el hosting sin reglas de reescritura).
  */
 export default class Router {
   constructor(routes, root, { notFound }) {
@@ -29,6 +31,7 @@ export default class Router {
     this.isFirstRender = true;
 
     window.addEventListener("popstate", () => this.render());
+    window.addEventListener("hashchange", () => this.render());
 
     window.addEventListener("app:navigate", (event) => this.navigate(event.detail.url, event.detail));
 
@@ -48,6 +51,8 @@ export default class Router {
 
   /** Ruta lógica actual sin la carpeta base: "/", "/registrar-paciente"… */
   getPath() {
+    // /#/supervisor → "/supervisor"
+    if (window.location.hash.startsWith("#/")) return window.location.hash.slice(1).replace(/\/+$/, "") || "/";
     let path = window.location.pathname;
     if (BASE && path.startsWith(BASE)) path = path.slice(BASE.length);
     if (path.length > 1) path = path.replace(/\/+$/, "");
@@ -55,7 +60,7 @@ export default class Router {
   }
 
   navigate(url, { replace = false } = {}) {
-    if (url === window.location.pathname + window.location.search) return;
+    if (url === window.location.pathname + window.location.search && !window.location.hash.startsWith("#/")) return;
     window.history[replace ? "replaceState" : "pushState"]({}, "", url);
     this.render();
   }

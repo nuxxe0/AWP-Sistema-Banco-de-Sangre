@@ -12,7 +12,7 @@ import { registrarServiceWorker } from "./pwa.js";
 
 const APP_NAME = "Dona BCS";
 
-// Las 3 vistas existen para ambos roles. El router admite `roles: [...]`
+// Las 3 vistas existen para ambos roles (el de supervisor requiere sesión). El router admite `roles: [...]`
 // para limitar una ruta a ciertos roles (si no, redirige a Inicio).
 const routes = [
   {
@@ -30,6 +30,12 @@ const routes = [
     title: "Información y Campañas",
     // Visible para ambos roles; las acciones de edición solo para Supervisor
     load: () => import("./views/InformacionCampanasView.js"),
+  },
+  {
+    // Acceso privado: /#/supervisor (o /supervisor). No aparece en la navegación.
+    path: "/supervisor",
+    title: "Acceso de supervisor",
+    load: () => import("./views/SupervisorLoginView.js"),
   },
 ];
 

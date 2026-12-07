@@ -13,6 +13,27 @@
 const API_URL = (import.meta.env.VITE_API_URL ?? "").trim().replace(/\/+$/, "");
 const TIMEOUT_MS = 8000;
 const CACHE_PREFIX = "dona-bcs:api-cache:";
+// Token del Supervisor (sessionStorage). Lo guarda/borra authService.js.
+export const TOKEN_KEY = "dona-bcs:supervisor-sesion";
+
+function tokenSupervisor() {
+  try {
+    return JSON.parse(sessionStorage.getItem(TOKEN_KEY))?.token ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** Al cerrar sesión: borra las copias de listados que solo ve el supervisor. */
+export function limpiarCacheSupervisor() {
+  try {
+    Object.keys(localStorage)
+      .filter((k) => k.startsWith(CACHE_PREFIX) && !k.endsWith("estado=verificada") && k.includes("/solicitudes"))
+      .forEach((k) => localStorage.removeItem(k));
+  } catch {
+    /* sin almacenamiento */
+  }
+}
 
 export const isApiEnabled = () => API_URL.length > 0;
 /** URL base de la API sin "/" final (p. ej. para EventSource en eventosService.js). */
@@ -66,6 +87,7 @@ export async function request(path, { method = "GET", body, signal, headers = {}
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   signal?.addEventListener("abort", () => controller.abort(), { once: true });
 
+  const token = tokenSupervisor();
   let response;
   try {
     response = await fetch(`${API_URL}${path}`, {
@@ -74,6 +96,7 @@ export async function request(path, { method = "GET", body, signal, headers = {}
       headers: {
         Accept: "application/json",
         ...(body !== undefined && { "Content-Type": "application/json" }),
+        ...(token && { Authorization: `Bearer ${token}` }),
         ...headers,
       },
       body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -96,6 +119,8 @@ export async function request(path, { method = "GET", body, signal, headers = {}
   const data = isJson ? await response.json().catch(() => null) : null;
 
   if (!response.ok) {
+    // Token caducado o inválido: authService cierra la sesión del supervisor
+    if (response.status === 401 && token) window.dispatchEvent(new CustomEvent("auth:expirada"));
     // Servidor caído (5xx): también sirve la última copia
     if (usarCache && response.status >= 500) {
       const copia = leerCache(path);

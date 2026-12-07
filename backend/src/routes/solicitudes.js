@@ -1,15 +1,18 @@
 // /api/solicitudes — solicitudes de sangre y su flujo de moderación.
 //
-//   GET    /api/solicitudes?estado=verificada   listado SIN datos sensibles
-//   GET    /api/solicitudes/:id                 detalle completo (teléfono y comprobante)
-//   POST   /api/solicitudes                     registra (siempre queda "pendiente")
-//   PUT    /api/solicitudes/:id                 aprobar · rechazar · completar · editar · unidades
-//   DELETE /api/solicitudes/:id                 baja definitiva
+//   GET    /api/solicitudes?estado=verificada   público · listado SIN datos sensibles
+//   GET    /api/solicitudes?estado=<otro>       🔒 supervisor (pendientes, rechazadas…)
+//   GET    /api/solicitudes/:id                 🔒 supervisor · detalle completo (teléfono y comprobante)
+//   POST   /api/solicitudes                     público · registra (siempre queda "pendiente")
+//   PUT    /api/solicitudes/:id                 🔒 supervisor · aprobar · rechazar · completar · editar · unidades
+//   DELETE /api/solicitudes/:id                 🔒 supervisor · baja definitiva
+// 🔒 = requiere "Authorization: Bearer <token>" (auth.js).
 //
 // El JSON usa el mismo contrato que el frontend (solicitudesService.js):
 // unidades_requeridas, telefono_contacto, paciente{…}, hospital{…}, comprobante{…}.
 import { Router } from "express";
 import { query, pool } from "../db.js";
+import { requireSupervisor, esSupervisor, NoAutorizado } from "../auth.js";
 import {
   TIPOS_SANGRE,
   COMPONENTES,
@@ -130,13 +133,15 @@ router.get("/", async (req, res) => {
   if (estado !== undefined && !ESTADOS_SOLICITUD.includes(estado)) {
     throw new ErrorValidacion(`estado debe ser uno de: ${ESTADOS_SOLICITUD.join(", ")}.`);
   }
+  // Público: solo las verificadas. Pendientes, rechazadas o "todas" → supervisor
+  if (estado !== "verificada" && !esSupervisor(req)) throw new NoAutorizado();
   const { rows } = estado
     ? await query(`SELECT ${COLUMNAS_LISTADO} FROM solicitudes WHERE estado = $1 ORDER BY created_at DESC`, [estado])
     : await query(`SELECT ${COLUMNAS_LISTADO} FROM solicitudes ORDER BY created_at DESC`);
   res.json(rows.map((row) => aJson(row)));
 });
 
-router.get("/:id", async (req, res) => {
+router.get("/:id", requireSupervisor, async (req, res) => {
   const { rows } = await query("SELECT * FROM solicitudes WHERE id = $1", [parseId(req.params.id)]);
   if (!rows[0]) throw new NoEncontrado("La solicitud no existe.");
   res.json(aJson(rows[0], { completo: true }));
@@ -189,7 +194,7 @@ router.post("/", async (req, res) => {
  *   { paciente:{…}, hospital_id, motivo, … }  → editar datos
  * Las fechas (verified_at, updated_at…) las pone el servidor.
  */
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireSupervisor, async (req, res) => {
   const id = parseId(req.params.id);
   const b = req.body ?? {};
   const cliente = await pool.connect();
@@ -263,7 +268,7 @@ router.put("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireSupervisor, async (req, res) => {
   const { rowCount } = await query("DELETE FROM solicitudes WHERE id = $1", [parseId(req.params.id)]);
   if (!rowCount) throw new NoEncontrado("La solicitud no existe.");
   res.status(204).end();

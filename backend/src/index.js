@@ -8,6 +8,7 @@ import publicaciones from "./routes/publicaciones.js";
 import catalogos from "./routes/catalogos.js";
 import suscripciones from "./routes/suscripciones.js";
 import { conectarEventos, avisarCambiosSolicitudes } from "./eventos.js";
+import auth, { usaPasswordPorDefecto } from "./auth.js";
 
 const PORT = Number(process.env.PORT) || 3001;
 // CORS: localhost (dev y preview de Vite) y el frontend oficial en Vercel
@@ -36,6 +37,8 @@ const origenPermitido = (origen) => !origen || ORIGENES.includes(origen) || Bool
 
 const app = express();
 app.disable("x-powered-by");
+// Detrás del proxy de Render: req.ip = IP real del cliente (límite de intentos de login)
+app.set("trust proxy", 1);
 
 app.use(
   cors({
@@ -68,6 +71,9 @@ app.get("/api/health", async (req, res) => {
 // cada vez que una solicitud se crea, aprueba, actualiza o elimina
 app.get("/api/eventos", conectarEventos);
 
+// Login del Supervisor (token Bearer para las rutas administrativas)
+app.use("/api/auth", auth);
+
 app.use("/api/solicitudes", avisarCambiosSolicitudes, solicitudes);
 app.use("/api/publicaciones", publicaciones);
 app.use("/api/suscripciones", suscripciones);
@@ -91,5 +97,8 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
+  if (usaPasswordPorDefecto) {
+    console.warn("⚠ SUPERVISOR_PASS no está definida: se usa la contraseña de pruebas. Defínela en producción.");
+  }
   console.log(`API Dona BCS escuchando en http://localhost:${PORT}/api (CORS: ${ORIGENES.join(", ")}${PREVIEW_VERCEL ? ` + ${PREVIEW_VERCEL.source}` : ""})`);
 });

@@ -1,5 +1,5 @@
 /* ==========================================================
-   shell.css — APP SHELL: reset, header, nav, botón de rol,
+   shell.css — APP SHELL: reset, header, nav, botón de sesión,
    contenedor raíz y footer. Mobile first (640px / 1024px).
    ========================================================== */
 
@@ -180,8 +180,8 @@ svg {
   font-weight: 600;
 }
 
-/* Botón píldora para alternar Usuario / Supervisor */
-.role-toggle {
+/* "Cerrar sesión" del supervisor: píldora outline discreta */
+.session-btn {
   flex: none;
   min-height: 2.5rem;
   padding: 0 var(--space-4);
@@ -195,7 +195,7 @@ svg {
   cursor: pointer;
 }
 
-.role-toggle:hover {
+.session-btn:hover {
   background: rgb(255 255 255 / 0.1);
 }
 
@@ -275,7 +275,7 @@ svg {
     font-size: 1.5rem;
   }
 
-  .role-toggle {
+  .session-btn {
     min-height: 2.375rem;
     padding: 0 var(--space-5);
   }

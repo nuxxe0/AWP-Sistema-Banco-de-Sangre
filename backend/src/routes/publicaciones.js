@@ -2,9 +2,10 @@
 //
 //   GET    /api/publicaciones        publicadas (campañas y artículos)
 //   GET    /api/publicaciones/:id
-//   POST   /api/publicaciones        crear
-//   PUT    /api/publicaciones/:id    reemplazar (puede cambiar de tipo)
-//   DELETE /api/publicaciones/:id
+//   POST   /api/publicaciones        🔒 supervisor · crear
+//   PUT    /api/publicaciones/:id    🔒 supervisor · reemplazar (puede cambiar de tipo)
+//   DELETE /api/publicaciones/:id    🔒 supervisor
+// Los GET son públicos.
 //
 // Contrato JSON (el del frontend, publicacionesService.js):
 //   campaña:  institucion, municipio, fecha "YYYY-MM-DD", hora_inicio "HH:MM", hora_fin, sede, descripcion
@@ -12,6 +13,7 @@
 // En la BD: fecha + hora_inicio → fecha_horario; descripcion → contenido; lectura_min → tiempo_lectura.
 import { Router } from "express";
 import { query } from "../db.js";
+import { requireSupervisor } from "../auth.js";
 import {
   MUNICIPIOS,
   TIPOS_PUBLICACION,
@@ -132,7 +134,7 @@ router.get("/:id", async (req, res) => {
   res.json(aJson(rows[0]));
 });
 
-router.post("/", async (req, res) => {
+router.post("/", requireSupervisor, async (req, res) => {
   const f = aFila(req.body, { nueva: true });
   const valores = COLUMNAS.map((c) => f[c]);
   const { rows } = await query(
@@ -143,7 +145,7 @@ router.post("/", async (req, res) => {
   res.status(201).json(aJson(rows[0]));
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", requireSupervisor, async (req, res) => {
   const id = parseId(req.params.id);
   const f = aFila(req.body, { nueva: false });
   const { rows } = await query(
@@ -155,7 +157,7 @@ router.put("/:id", async (req, res) => {
   res.json(aJson(rows[0]));
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", requireSupervisor, async (req, res) => {
   const { rowCount } = await query("DELETE FROM publicaciones WHERE id = $1", [parseId(req.params.id)]);
   if (!rowCount) throw new NoEncontrado("La publicación no existe.");
   res.status(204).end();

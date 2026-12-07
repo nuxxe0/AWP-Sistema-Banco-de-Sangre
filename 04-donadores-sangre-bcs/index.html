@@ -34,7 +34,7 @@
   <a class="skip-link" href="#app-content">Saltar al contenido</a>
 
   <!-- ═══════════ APP SHELL · HEADER ═══════════
-       Se pinta antes que el JS. AppShell.js marca el enlace activo y controla el botón de rol, el tema y el aviso sin conexión. -->
+       Se pinta antes que el JS. AppShell.js marca el enlace activo y controla el botón de sesión, el tema y el aviso sin conexión. -->
   <header class="app-header">
     <div class="app-header__inner">
       <a class="brand" href="/" data-link>
@@ -59,8 +59,9 @@
         <!-- Modo claro / oscuro: lo controla ThemeToggle.js -->
         <button type="button" class="header-btn theme-btn" data-theme-toggle
                 aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"></button>
-        <button type="button" class="role-toggle" data-role-toggle
-                title="Cambiar entre modo Usuario y modo Supervisor">Usuario</button>
+        <!-- Solo con sesión de supervisor (AppShell.js): cierra sesión y vuelve a / -->
+        <button type="button" class="session-btn" data-logout hidden
+                title="Cerrar la sesión de supervisor">Cerrar sesión</button>
       </div>
     </div>
 
