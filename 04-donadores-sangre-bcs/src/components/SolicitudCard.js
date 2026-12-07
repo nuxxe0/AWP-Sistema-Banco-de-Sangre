@@ -9,6 +9,8 @@
 // Todas las variantes muestran "Puede recibir de: …" (matriz ABO/Rh de
 // utils/compatibilidadSangre.js) y, si hay tipo en "Mi sangre", la píldora
 // "✓ Compatible contigo" (verde) o "✕ No compatible contigo" (roja).
+// Las solicitudes verificadas llevan "Compartir" (Web Share API, utils/share.js)
+// con solo datos públicos: datosCompartirSolicitud().
 // La tarjeta nunca muestra el teléfono ni el comprobante: esos datos solo
 // aparecen en el panel de detalle del supervisor (SolicitudDetalle.js).
 import { ICONS } from "./icons.js";
@@ -42,6 +44,31 @@ function lineaCompatibilidad(s, miSangre) {
     </p>`;
 }
 
+/**
+ * Título y texto para compartir una solicitud por WhatsApp/redes.
+ * Solo datos públicos: nunca teléfono ni comprobante (LFPDPPP).
+ */
+export function datosCompartirSolicitud(s) {
+  const faltantes = Math.max(0, s.unidadesRequeridas - s.unidadesReunidas);
+  const url = window.location.origin;
+  const title = `Urgencia de sangre ${s.tipoSangre} — ${s.hospital}`;
+  const text = [
+    `🩸 Se solicita apoyo de donadores de sangre para ${s.paciente} en ${s.hospital} (${s.municipio}).`,
+    `• Tipo requerido: ${s.tipoSangre} (${s.componente})`,
+    `• Puede recibir de: ${textoRecibeDe(s.tipoSangre)}`,
+    `• Unidades faltantes: ${faltantes} de ${s.unidadesRequeridas}`,
+    `• Horario: ${s.horario}`,
+    "Consulta los detalles en Dona BCS:",
+  ].join("\n");
+  // Sin menú nativo se copia todo (título, texto y enlace) al portapapeles
+  return { title, text, url, copia: `${title}\n\n${text}\n${url}` };
+}
+
+// Botón circular solo con ícono, a la derecha de los badges de la cabecera
+const botonCompartir = (s) =>
+  `<button type="button" class="share-icon-btn" data-action="compartir" data-id="${escapeHtml(s.id)}"
+           aria-label="Compartir solicitud" title="Compartir solicitud">${ICONS.share}</button>`;
+
 export default function SolicitudCard(s, { variante = "publica", miSangre = getPreferencias().tipoSangre } = {}) {
   const critica = s.urgencia === "critica";
   const urgencia = URGENCIAS[s.urgencia]?.etiqueta ?? "";
@@ -57,6 +84,9 @@ export default function SolicitudCard(s, { variante = "publica", miSangre = getP
   // Supervisor (solicitud activa): − / + de unidades y cierre al cubrir la meta
   const gestion = variante === "supervisor";
   const meta = gestion && s.metaCubierta ? metaCubiertaBadge() : "";
+
+  // Compartir: toda solicitud verificada (Usuario y Supervisor), no en revisión ni vista previa
+  const compartible = s.verificada && (variante === "publica" || gestion);
 
   let acciones = "";
   if (gestion) {
@@ -76,10 +106,13 @@ export default function SolicitudCard(s, { variante = "publica", miSangre = getP
              aria-labelledby="${titleId}" data-solicitud-id="${escapeHtml(s.id)}">
       <div class="solicitud-card__top">
         <span class="blood-circle ${critica ? "blood-circle--critica" : ""}" aria-label="Tipo de sangre ${escapeHtml(s.tipoSangre)}">${escapeHtml(s.tipoSangre)}</span>
-        <div class="solicitud-card__badges">
-          <span class="badge ${critica ? "badge--critical" : "badge--high"}">${urgencia}</span>
-          ${estado}
-          ${meta}
+        <div class="solicitud-card__top-end">
+          <div class="solicitud-card__badges">
+            <span class="badge ${critica ? "badge--critical" : "badge--high"}">${urgencia}</span>
+            ${estado}
+            ${meta}
+          </div>
+          ${compartible ? botonCompartir(s) : ""}
         </div>
       </div>
 

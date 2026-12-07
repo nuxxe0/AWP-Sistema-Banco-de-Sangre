@@ -263,11 +263,53 @@
   color: #fff;
 }
 
+/* Badges + botón Compartir: los badges se acomodan en varias líneas si no caben
+   y el botón circular se queda fijo a la derecha */
+.solicitud-card__top-end {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 .solicitud-card__badges {
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--space-2);
+  min-width: 0;
+}
+
+/* Compartir: círculo de 32px con borde sutil, discreto frente a los badges */
+.share-icon-btn {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-muted);
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.share-icon-btn:hover {
+  background: var(--color-chip);
+  color: var(--color-text-strong);
+}
+
+.share-icon-btn:focus-visible {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+.share-icon-btn svg {
+  width: 0.9375rem;
+  height: 0.9375rem;
 }
 
 .solicitud-card__hospital {
