@@ -3,9 +3,11 @@
 // - Controla el botón píldora que alterna entre Usuario y Supervisor.
 // - Monta "Mi sangre" y la campana de alertas (HeaderAlertas.js).
 // - Muestra el aviso "Modo sin conexión" (ConexionBanner.js).
+// - Botón luna/sol de modo claro / oscuro (ThemeToggle.js).
 import { getRole, setRole, ROLES } from "../services/roleService.js";
 import { mountHeaderAlertas } from "./HeaderAlertas.js";
 import { mountConexionBanner } from "./ConexionBanner.js";
+import { mountThemeToggle } from "./ThemeToggle.js";
 
 const ROLE_LABEL = { [ROLES.USUARIO]: "Usuario", [ROLES.SUPERVISOR]: "Supervisor" };
 
@@ -38,4 +40,5 @@ export function mountAppShell() {
   syncRole();
   mountHeaderAlertas(document.querySelector("[data-header-alertas]"));
   mountConexionBanner();
+  mountThemeToggle(document.querySelector("[data-theme-toggle]"));
 }

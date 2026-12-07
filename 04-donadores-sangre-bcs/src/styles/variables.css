@@ -9,6 +9,10 @@
   --color-primary-tint: #fef4f4; /* franja de paciente */
   --color-primary-border: #f3c4c4; /* borde de tarjetas críticas */
   --color-progress-high: #d9666b; /* barra de prioridad alta */
+  --color-primary-fg: #b91c1c; /* rojo usado como texto/ícono sobre superficies */
+  --color-primary-strong-fg: #991b1b; /* texto rojo oscuro (errores, avisos) */
+  --color-header: #b91c1c; /* barra superior */
+  --color-header-border: transparent;
 
   /* Neutros */
   --color-bg: #f8f9fb;
@@ -19,11 +23,29 @@
   --color-muted: #6b7280;
   --color-chip: #f3f4f6;
   --color-track: #eef0f3;
+  --color-text-soft: #374151; /* texto de chips y botones neutros */
+  --color-chip-hover: #e9ebef;
+  --color-disabled: #c4c8cf;
+  --color-placeholder: #8a94a3;
 
   /* Estados */
   --color-success: #15803d;
   --color-success-soft: #f0fdf4;
+  --color-success-solid: #15803d; /* fondo de botones verdes (texto blanco) */
   --color-focus: #2563eb;
+  --color-warning: #c2410c; /* "Pendiente de revisión" */
+  --color-warning-soft: #fff7ed;
+  --color-warning-border: #fdba74;
+  --color-upcoming: #9a3412; /* campaña "Próxima" */
+  --color-upcoming-soft: #fff4e5;
+  --color-tag: #8f2a2a; /* categoría de artículo */
+  --color-tag-soft: #fbefee;
+  --color-danger: #b91c1c; /* "No compatible contigo" */
+  --color-danger-soft: #fef2f2;
+  --color-danger-border: #fecaca;
+  --color-offline-text: #92400e; /* aviso "Modo sin conexión" */
+  --color-offline-bg: #fef3c7;
+  --color-offline-border: #fde68a;
 
   /* Tipografía */
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -49,9 +71,69 @@
   --radius-pill: 999rem;
   --shadow-card: 0 0.0625rem 0.125rem rgb(16 24 40 / 0.04);
 
+  color-scheme: light;
+
   /* Layout */
   --content-max: 80rem;
   --gutter: var(--space-4);
+}
+
+/* ==========================================================
+   Modo oscuro — se activa con <html data-theme="dark">
+   (botón luna/sol del header: components/ThemeToggle.js).
+   Paleta clínica muy oscura y rojos apagados (vino / carmesí) para
+   uso nocturno, sin perder la identidad de Dona BCS.
+   ========================================================== */
+[data-theme="dark"] {
+  /* Marca: carmesí sobrio (botones, círculo de tipo) y header rojo vino apagado
+     para no deslumbrar de noche; texto rojo más claro para contraste */
+  --color-primary: #991b1b;
+  --color-primary-dark: #7f1d1d; /* hover de botones principales */
+  --color-primary-fg: #f87171;
+  --color-primary-strong-fg: #fca5a5;
+  --color-header: #6b141a;
+  --color-header-border: #881b22;
+  --color-primary-soft: rgb(220 38 38 / 0.2); /* "Urgencia crítica", círculo de tipo */
+  --color-primary-tint: rgb(220 38 38 / 0.12); /* franja de paciente */
+  --color-primary-border: rgb(248 113 113 / 0.35); /* borde de tarjetas críticas */
+  --color-progress-high: #a83238;
+
+  /* Neutros */
+  --color-bg: #090d16; /* casi negro azulado */
+  --color-surface: #111827; /* tarjetas, filtros, modales y menús */
+  --color-border: #1f2937;
+  --color-text: #f8fafc;
+  --color-text-strong: #f8fafc;
+  --color-muted: #94a3b8;
+  --color-chip: #1f2937;
+  --color-track: #1f2937;
+  --color-text-soft: #cbd5e1;
+  --color-chip-hover: #334155;
+  --color-disabled: #64748b;
+  --color-placeholder: #64748b;
+
+  /* Estados (insignias con fondo translúcido sobre tarjetas oscuras) */
+  --color-success: #4ade80; /* "Verificada", "Compatible contigo" */
+  --color-success-soft: rgb(34 197 94 / 0.15);
+  --color-success-solid: #15803d;
+  --color-focus: #60a5fa;
+  --color-warning: #fdba74;
+  --color-warning-soft: rgb(249 115 22 / 0.15);
+  --color-warning-border: #c2410c;
+  --color-upcoming: #fdba74;
+  --color-upcoming-soft: rgb(249 115 22 / 0.15);
+  --color-tag: #fca5a5;
+  --color-tag-soft: rgb(248 113 113 / 0.12);
+  --color-danger: #fca5a5; /* "No compatible contigo" */
+  --color-danger-soft: rgb(220 38 38 / 0.15);
+  --color-danger-border: rgb(248 113 113 / 0.4);
+  --color-offline-text: #fcd34d;
+  --color-offline-bg: rgb(245 158 11 / 0.15);
+  --color-offline-border: rgb(245 158 11 / 0.3);
+
+  --shadow-card: 0 0.0625rem 0.125rem rgb(0 0 0 / 0.3);
+
+  color-scheme: dark; /* controles nativos, scrollbars y selects oscuros */
 }
 
 @media (min-width: 640px) {

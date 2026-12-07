@@ -64,12 +64,12 @@
 }
 
 .kpi--critical .kpi__value {
-  color: var(--color-primary);
+  color: var(--color-primary-fg);
 }
 
 .kpi--critical .kpi__icon {
   background: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-fg);
 }
 
 /* ---------- Barra de filtros ---------- */
@@ -126,7 +126,7 @@
   padding: 0 var(--space-4);
   border-radius: var(--radius-pill);
   background: var(--color-chip);
-  color: #374151;
+  color: var(--color-text-soft);
   font-size: var(--text-sm);
   font-weight: 500;
   white-space: nowrap;
@@ -134,7 +134,7 @@
 }
 
 .pill span:hover {
-  background: #e9ebef;
+  background: var(--color-chip-hover);
 }
 
 .pill input:checked + span {
@@ -213,7 +213,7 @@
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
   background: var(--color-primary-tint);
-  color: var(--color-primary-dark);
+  color: var(--color-primary-strong-fg);
   font-size: var(--text-sm);
 }
 
@@ -253,7 +253,7 @@
   height: 3rem;
   border-radius: 50%;
   background: var(--color-primary-soft);
-  color: var(--color-primary);
+  color: var(--color-primary-fg);
   font-size: 1.125rem;
   font-weight: 700;
 }
@@ -294,7 +294,7 @@
 .solicitud-card__patient svg {
   width: 1rem;
   height: 1rem;
-  color: var(--color-primary);
+  color: var(--color-primary-fg);
 }
 
 /* Compatibilidad: "Puede recibir de: …" + "✓ Compatible contigo" */
@@ -311,7 +311,7 @@
 .solicitud-card__compat > svg {
   width: 0.875rem;
   height: 0.875rem;
-  color: var(--color-primary);
+  color: var(--color-primary-fg);
 }
 
 .solicitud-card__compat strong {
@@ -340,9 +340,9 @@
 
 /* "✕ No compatible contigo": rosa suave con borde sutil */
 .compat-badge--no {
-  background: #fef2f2;
-  color: #b91c1c;
-  box-shadow: inset 0 0 0 1px #fecaca;
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  box-shadow: inset 0 0 0 1px var(--color-danger-border);
 }
 
 .solicitud-card__place,
@@ -435,7 +435,7 @@
 
 .solicitud-card--pendiente {
   border-style: dashed;
-  border-color: #fdba74;
+  border-color: var(--color-warning-border);
 }
 
 /* ---------- Pestañas del supervisor ---------- */

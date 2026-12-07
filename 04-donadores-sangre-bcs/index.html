@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#B91C1C" />
+  <!-- Tema antes de pintar (sin parpadeo): preferencia guardada o la del sistema.
+       components/ThemeToggle.js lo mantiene sincronizado con el botón luna/sol. -->
+  <script>
+    (function () {
+      var tema = null;
+      try { tema = localStorage.getItem("dona_bcs_theme"); } catch (e) {}
+      if (tema !== "dark" && tema !== "light") {
+        tema = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.dataset.theme = tema;
+      if (tema === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#6B141A");
+    })();
+  </script>
   <meta name="description" content="Dona BCS: solicitudes urgentes de sangre y red de donadores voluntarios en Baja California Sur." />
   <title>Inicio — Dona BCS</title>
 
@@ -21,8 +34,7 @@
   <a class="skip-link" href="#app-content">Saltar al contenido</a>
 
   <!-- ═══════════ APP SHELL · HEADER ═══════════
-       Se pinta antes que el JS. AppShell.js solo marca el enlace activo,
-       marca el enlace activo, controla el botón de rol y el aviso sin conexión. -->
+       Se pinta antes que el JS. AppShell.js marca el enlace activo y controla el botón de rol, el tema y el aviso sin conexión. -->
   <header class="app-header">
     <div class="app-header__inner">
       <a class="brand" href="/" data-link>
@@ -44,6 +56,9 @@
       <div class="header-tools">
         <!-- "Mi sangre" y campana de alertas: los monta HeaderAlertas.js -->
         <div class="header-alertas" data-header-alertas></div>
+        <!-- Modo claro / oscuro: lo controla ThemeToggle.js -->
+        <button type="button" class="header-btn theme-btn" data-theme-toggle
+                aria-label="Cambiar a modo oscuro" title="Cambiar a modo oscuro"></button>
         <button type="button" class="role-toggle" data-role-toggle
                 title="Cambiar entre modo Usuario y modo Supervisor">Usuario</button>
       </div>
