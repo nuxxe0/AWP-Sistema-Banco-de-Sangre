@@ -5,7 +5,7 @@
 // equivale a una tabla: municipios, hospitales, pacientes, solicitudes.
 
 const STORAGE_KEY = "dona-bcs:db";
-const SCHEMA_VERSION = 1; // súbelo si cambia la forma de las tablas
+const SCHEMA_VERSION = 2; // v2: estado (pendiente/verificada/rechazada), teléfono y comprobante
 const SEED_URL = `${import.meta.env.BASE_URL}data/solicitudes.json`;
 
 let cache = null;
@@ -28,13 +28,24 @@ function readStorage() {
   }
 }
 
+/**
+ * Guarda la BD completa. Si localStorage está lleno (los comprobantes en
+ * Base64 ocupan espacio) lanza un error claro y NO cambia la caché, así la
+ * operación se considera fallida y no quedan datos a medias.
+ */
 function writeStorage(db) {
-  cache = db;
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
-  } catch {
-    /* almacenamiento lleno o bloqueado: los datos viven solo en memoria */
+  } catch (error) {
+    if (error?.name === "QuotaExceededError") {
+      throw new Error(
+        "El almacenamiento local del navegador está lleno. Usa un archivo más ligero o elimina solicitudes antiguas.",
+        { cause: error },
+      );
+    }
+    // Almacenamiento bloqueado (modo privado estricto): los datos viven solo en memoria
   }
+  cache = db;
 }
 
 /** Devuelve la "base de datos" completa, cargándola la primera vez. */
@@ -52,6 +63,7 @@ export async function loadDb() {
 }
 
 const nextId = (rows) => rows.reduce((max, row) => Math.max(max, Number(row.id) || 0), 0) + 1;
+const sameId = (a, b) => String(a) === String(b);
 
 /** INSERT: asigna id autoincremental y devuelve la fila creada. */
 export async function insert(table, values) {
@@ -64,11 +76,18 @@ export async function insert(table, values) {
 /** UPDATE … WHERE id = ?: devuelve la fila actualizada. */
 export async function update(table, id, patch) {
   const db = await loadDb();
-  const current = db[table].find((row) => String(row.id) === String(id));
+  const current = db[table].find((row) => sameId(row.id, id));
   if (!current) throw new Error(`No existe el registro ${id} en ${table}.`);
   const row = { ...current, ...patch, id: current.id };
   writeStorage({ ...db, [table]: db[table].map((r) => (r === current ? row : r)) });
   return row;
+}
+
+/** DELETE … WHERE id = ? */
+export async function remove(table, id) {
+  const db = await loadDb();
+  if (!db[table].some((row) => sameId(row.id, id))) throw new Error(`No existe el registro ${id} en ${table}.`);
+  writeStorage({ ...db, [table]: db[table].filter((row) => !sameId(row.id, id)) });
 }
 
 /** Borra la copia local; la próxima lectura vuelve a cargar el JSON semilla. */

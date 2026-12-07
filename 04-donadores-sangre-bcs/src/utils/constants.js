@@ -11,3 +11,12 @@ export const URGENCIAS = Object.freeze({
 });
 
 export const COMPONENTES = ["Sangre total", "Plaquetas", "Plasma", "Concentrado eritrocitario"];
+
+/** Ciclo de moderación de una solicitud. */
+export const ESTADOS = Object.freeze({
+  PENDIENTE: "pendiente", // enviada desde "Registrar paciente", espera revisión
+  VERIFICADA: "verificada", // aprobada por un supervisor: visible en Inicio
+  RECHAZADA: "rechazada", // descartada por un supervisor (no se publica)
+});
+
+export const MAX_UNIDADES = 30;

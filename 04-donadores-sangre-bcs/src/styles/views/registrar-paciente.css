@@ -1,8 +1,501 @@
 /* ==========================================================
-   Vista · REGISTRAR PACIENTE (Módulo en desarrollo)
-   La estructura base (.wip) está en main.css; aquí van los
-   ajustes propios de esta vista. Se ampliará con su módulo.
+   Vista · REGISTRAR SOLICITUD DE PACIENTE — diseño Figma
+   Tarjeta blanca centrada (máx. 51rem) con 3 secciones
+   separadas por divisores. Mobile first.
+   Todo va con alcance .registro para no chocar con los
+   estilos de Inicio (p. ej. .select), que también se cargan.
    ========================================================== */
-.wip--registrar-paciente .wip__card {
-  border-top: 0.25rem solid var(--color-primary);
+
+.registro {
+  display: grid;
+  gap: var(--space-5);
+  width: min(100%, 51rem);
+  margin-inline: auto;
+}
+
+.registro__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--color-text-strong);
+}
+
+.registro__title:focus {
+  outline: none;
+}
+
+.registro-card {
+  display: grid;
+  gap: var(--space-5);
+  padding: var(--space-5) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+/* ---------- Secciones ---------- */
+.registro fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.registro-section {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.registro-section__title {
+  float: left; /* la legend flotante se vuelve un elemento más del grid */
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-text-strong);
+}
+
+/* ---------- Campos ---------- */
+.registro .field {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.registro .field > label,
+.registro .field > legend {
+  padding: 0;
+  margin-bottom: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-text-strong);
+}
+
+.registro .field > label {
+  margin-bottom: 0;
+}
+
+.registro .field-row {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.registro input:not([type="radio"], [type="checkbox"], [type="file"]),
+.registro .select select {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font: inherit;
+  font-size: var(--text-base);
+}
+
+.registro input::placeholder {
+  color: #9ca3af;
+}
+
+.registro input:focus,
+.registro select:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 0.1875rem rgb(185 28 28 / 0.15);
+}
+
+.registro input:user-invalid {
+  border-color: var(--color-primary);
+}
+
+.registro .select {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex: 1;
+}
+
+.registro .select select {
+  padding-right: 2.75rem;
+  appearance: none;
+  cursor: pointer;
+}
+
+.registro .select svg {
+  position: absolute;
+  right: var(--space-4);
+  top: 50%;
+  width: 1rem;
+  height: 1rem;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.registro .field--tall .select select {
+  min-height: 4rem;
+}
+
+.registro .field__hint {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+.registro .field__hint:empty {
+  display: none;
+}
+
+/* ---------- Píldoras de tipo de sangre ---------- */
+.blood-pills {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-2);
+}
+
+.blood-pill {
+  position: relative;
+}
+
+.blood-pill input,
+.urgency-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.blood-pill span {
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.blood-pill span:hover {
+  background: var(--color-chip);
+}
+
+.blood-pill input:checked + span {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: #fff;
+}
+
+.blood-pill input:focus-visible + span,
+.urgency-card input:focus-visible + .urgency-card__body {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+/* ---------- Contador − / + ---------- */
+.counter {
+  display: grid;
+  grid-template-columns: 3rem 1fr 3rem;
+  align-items: center;
+  min-height: 3rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.counter__btn {
+  display: grid;
+  place-items: center;
+  height: 100%;
+  border: 0;
+  background: var(--color-chip);
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.counter__btn:hover:not(:disabled) {
+  background: #e9ebef;
+}
+
+.counter__btn:disabled {
+  color: #c4c8cf;
+  cursor: not-allowed;
+}
+
+.counter__btn svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.registro .counter input {
+  min-height: 3rem;
+  border: 0;
+  border-radius: 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: var(--text-lg);
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.registro .counter input::-webkit-outer-spin-button,
+.registro .counter input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.registro .counter input:focus {
+  box-shadow: inset 0 0 0 0.125rem var(--color-primary);
+}
+
+/* ---------- Tarjetas de urgencia ---------- */
+.urgency-cards {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.urgency-card {
+  position: relative;
+}
+
+.urgency-card__body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 3.25rem;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  font-weight: 600;
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.urgency-card__radio {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border: 2px solid #c4c8cf;
+  border-radius: 50%;
+}
+
+.urgency-card input:checked + .urgency-card__body {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+}
+
+.urgency-card input:checked + .urgency-card__body .urgency-card__radio {
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 0.1875rem var(--color-surface);
+  background: var(--color-primary);
+}
+
+/* ---------- Zona de carga del comprobante ---------- */
+.dropzone {
+  display: block;
+  padding: var(--space-5) var(--space-4);
+  border: 2px dashed var(--color-primary-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-primary-tint);
+  text-align: center;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.dropzone:hover,
+.dropzone.is-dragging {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+.dropzone:focus-within {
+  outline: 0.1875rem solid var(--color-focus);
+  outline-offset: 0.125rem;
+}
+
+.dropzone.has-file {
+  border-style: solid;
+  border-color: var(--color-success);
+  background: var(--color-success-soft);
+}
+
+.dropzone.has-error {
+  border-color: var(--color-primary);
+}
+
+.dropzone.has-error + .field__hint {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.dropzone__content {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+}
+
+.dropzone__icon,
+.dropzone__file-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.dropzone__icon svg,
+.dropzone__file-icon svg {
+  width: 1.375rem;
+  height: 1.375rem;
+}
+
+.dropzone__thumb {
+  width: 5rem;
+  height: 5rem;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 1px solid var(--color-border);
+}
+
+.dropzone__title {
+  font-weight: 600;
+  color: var(--color-text-strong);
+  word-break: break-word;
+}
+
+.dropzone__hint {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+/* ---------- Errores, envío y nota ---------- */
+.form-errors {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.registro-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.registro-note svg {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-success);
+}
+
+.registro-actions {
+  display: grid;
+  gap: var(--space-3);
+}
+
+/* ---------- Confirmación ---------- */
+.registro-exito {
+  justify-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+  text-align: center;
+}
+
+.registro-exito__icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: 50%;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.registro-exito__icon svg {
+  width: 2rem;
+  height: 2rem;
+}
+
+.registro-exito__title {
+  margin: 0;
+  font-size: var(--text-xl);
+  color: var(--color-text-strong);
+}
+
+.registro-exito__title:focus {
+  outline: none;
+}
+
+.registro-exito__folio {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}
+
+.registro-exito__text {
+  max-width: 32rem;
+  margin: 0;
+  color: var(--color-muted);
+}
+
+.registro-exito .registro-actions {
+  width: min(100%, 24rem);
+}
+
+/* ==========================================================
+   ≥ 640px
+   ========================================================== */
+@media (min-width: 640px) {
+  .registro-card {
+    padding: var(--space-6);
+  }
+
+  .registro .field-row {
+    grid-template-columns: repeat(2, 1fr);
+    align-items: end;
+  }
+
+  .blood-pills {
+    grid-template-columns: repeat(8, 1fr);
+  }
+
+  .urgency-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .registro-actions {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dropzone {
+    padding: var(--space-6);
+  }
+}
+
+/* ==========================================================
+   ≥ 1024px
+   ========================================================== */
+@media (min-width: 1024px) {
+  .registro-card {
+    padding: 2.5rem;
+  }
 }

@@ -1,34 +1,43 @@
 // Tarjeta de solicitud de sangre (diseño Figma "Solicitudes activas").
-// Los botones "Editar paciente" y "Ver compatibles" solo se muestran en
-// modo Supervisor.
+//
+// Variantes:
+//   "publica"    → modo Usuario: sin acciones.
+//   "supervisor" → solicitud verificada: botón "Editar paciente" (abre el detalle).
+//   "pendiente"  → por revisar: insignia "Pendiente de revisión" y botón "Revisar solicitud".
+//   "previa"     → vista previa sin acciones.
+// La tarjeta nunca muestra el teléfono ni el comprobante: esos datos solo
+// aparecen en el panel de detalle del supervisor (SolicitudDetalle.js).
 import { ICONS } from "./icons.js";
 import { URGENCIAS } from "../utils/constants.js";
 import { escapeHtml } from "../utils/format.js";
 
-export default function SolicitudCard(s, { supervisor = false } = {}) {
+export default function SolicitudCard(s, { variante = "publica" } = {}) {
   const critica = s.urgencia === "critica";
   const urgencia = URGENCIAS[s.urgencia]?.etiqueta ?? "";
   const titleId = `solicitud-${escapeHtml(s.id)}-titulo`;
+  const pendiente = variante === "pendiente";
 
-  const verificada = s.verificada
-    ? `<span class="badge badge--verified">${ICONS.checkCircle}Verificada</span>`
-    : "";
+  const estado = pendiente
+    ? `<span class="badge badge--pending">Pendiente de revisión</span>`
+    : s.verificada
+      ? `<span class="badge badge--verified">${ICONS.checkCircle}Verificada</span>`
+      : "";
 
-  const acciones = supervisor
-    ? `
-      <div class="solicitud-card__actions">
-        <a class="btn btn--primary" href="/registrar-paciente?paciente=${encodeURIComponent(s.pacienteId)}" data-link>Editar paciente</a>
-        <button type="button" class="btn btn--outline" data-action="compatibles" data-tipo="${escapeHtml(s.tipoSangre)}">Ver compatibles</button>
-      </div>`
-    : "";
+  let acciones = "";
+  if (variante === "supervisor") {
+    acciones = `<button type="button" class="btn btn--primary" data-action="detalle" data-id="${escapeHtml(s.id)}">Editar paciente</button>`;
+  } else if (pendiente) {
+    acciones = `<button type="button" class="btn btn--primary" data-action="detalle" data-id="${escapeHtml(s.id)}">Revisar solicitud</button>`;
+  }
 
   return `
-    <article class="solicitud-card ${critica ? "solicitud-card--critica" : ""}" aria-labelledby="${titleId}">
+    <article class="solicitud-card ${critica ? "solicitud-card--critica" : ""} ${pendiente ? "solicitud-card--pendiente" : ""}"
+             aria-labelledby="${titleId}">
       <div class="solicitud-card__top">
         <span class="blood-circle ${critica ? "blood-circle--critica" : ""}" aria-label="Tipo de sangre ${escapeHtml(s.tipoSangre)}">${escapeHtml(s.tipoSangre)}</span>
         <div class="solicitud-card__badges">
           <span class="badge ${critica ? "badge--critical" : "badge--high"}">${urgencia}</span>
-          ${verificada}
+          ${estado}
         </div>
       </div>
 
@@ -55,7 +64,7 @@ export default function SolicitudCard(s, { supervisor = false } = {}) {
       </div>
 
       <p class="solicitud-card__schedule">${ICONS.clock}<span>${escapeHtml(s.horario)}</span></p>
-      ${acciones}
+      ${acciones ? `<div class="solicitud-card__actions">${acciones}</div>` : ""}
     </article>
   `;
 }

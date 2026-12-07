@@ -1,6 +1,6 @@
 {
-  "_nota": "Datos y pacientes ILUSTRATIVOS. Estructura relacional: cada arreglo equivale a una tabla y los campos *_id son llaves foráneas.",
-  "version": 1,
+  "_nota": "Datos y pacientes ILUSTRATIVOS. Estructura relacional: cada arreglo equivale a una tabla y los campos *_id son llaves foráneas. Teléfonos ficticios.",
+  "version": 2,
   "municipios": [
     { "id": 1, "nombre": "La Paz" },
     { "id": 2, "nombre": "Los Cabos" },
@@ -9,12 +9,14 @@
     { "id": 5, "nombre": "Mulegé" }
   ],
   "hospitales": [
-    { "id": 1, "nombre": "Hospital General Juan María de Salvatierra", "municipio_id": 1, "horario": "Lun–vie · 07:00 a 12:00 h" },
-    { "id": 2, "nombre": "Hospital General de Cabo San Lucas", "municipio_id": 2, "horario": "Lun–sáb · 07:00 a 11:00 h" },
-    { "id": 3, "nombre": "HGZ No. 1 IMSS La Paz", "municipio_id": 1, "horario": "Lun–vie · 07:00 a 10:30 h" },
-    { "id": 4, "nombre": "Hospital General de Ciudad Constitución", "municipio_id": 3, "horario": "Lun–vie · 07:30 a 11:00 h" },
-    { "id": 5, "nombre": "Hospital General de Loreto", "municipio_id": 4, "horario": "Lun–vie · 08:00 a 12:00 h" },
-    { "id": 6, "nombre": "Hospital General de Santa Rosalía", "municipio_id": 5, "horario": "Lun–vie · 07:00 a 11:00 h" }
+    { "id": 1, "orden": 1, "nombre": "Hospital General Juan María de Salvatierra", "municipio_id": 1, "horario": "Lun–vie · 07:00 a 12:00 h" },
+    { "id": 3, "orden": 2, "nombre": "HGZ No. 1 IMSS La Paz", "municipio_id": 1, "horario": "Lun–vie · 07:00 a 10:30 h" },
+    { "id": 7, "orden": 3, "nombre": "Clínica Hospital ISSSTE", "municipio_id": 1, "horario": "Lun–vie · 07:00 a 11:00 h" },
+    { "id": 2, "orden": 4, "nombre": "Hospital General de Cabo San Lucas", "municipio_id": 2, "horario": "Lun–sáb · 07:00 a 11:00 h" },
+    { "id": 4, "orden": 5, "nombre": "Hospital General de Ciudad Constitución", "municipio_id": 3, "horario": "Lun–vie · 07:30 a 11:00 h" },
+    { "id": 5, "orden": 6, "nombre": "Hospital General de Loreto", "municipio_id": 4, "horario": "Lun–vie · 08:00 a 12:00 h" },
+    { "id": 6, "orden": 7, "nombre": "Hospital General de Santa Rosalía", "municipio_id": 5, "horario": "Lun–vie · 07:00 a 11:00 h" },
+    { "id": 8, "orden": 8, "nombre": "CETS BCS", "municipio_id": 1, "horario": "Lun–sáb · 07:00 a 13:00 h" }
   ],
   "pacientes": [
     { "id": 1, "nombre_completo": "Carlos Eduardo Mendoza", "tipo_sangre": "O-" },
@@ -28,38 +30,44 @@
     {
       "id": 1, "paciente_id": 1, "hospital_id": 1, "tipo_sangre": "O-", "urgencia": "critica",
       "motivo": "Cirugía de urgencia", "componente": "Sangre total",
-      "unidades_requeridas": 6, "unidades_reunidas": 1, "verificada": true, "estado": "activa",
-      "creada_en": "2026-12-06T11:48:00-07:00", "actualizada_en": "2026-12-06T11:48:00-07:00"
+      "unidades_requeridas": 6, "unidades_reunidas": 1, "estado": "verificada",
+      "telefono_contacto": "612-000-0101", "comprobante": null,
+      "creada_en": "2026-12-06T11:48:00-07:00", "actualizada_en": "2026-12-06T11:48:00-07:00", "verificada_en": "2026-12-06T11:55:00-07:00"
     },
     {
       "id": 2, "paciente_id": 2, "hospital_id": 2, "tipo_sangre": "A+", "urgencia": "critica",
       "motivo": "Atención obstétrica de urgencia", "componente": "Sangre total",
-      "unidades_requeridas": 5, "unidades_reunidas": 1, "verificada": true, "estado": "activa",
-      "creada_en": "2026-12-06T11:25:00-07:00", "actualizada_en": "2026-12-06T11:25:00-07:00"
+      "unidades_requeridas": 5, "unidades_reunidas": 1, "estado": "verificada",
+      "telefono_contacto": "624-000-0202", "comprobante": null,
+      "creada_en": "2026-12-06T11:25:00-07:00", "actualizada_en": "2026-12-06T11:25:00-07:00", "verificada_en": "2026-12-06T11:32:00-07:00"
     },
     {
       "id": 3, "paciente_id": 3, "hospital_id": 3, "tipo_sangre": "B+", "urgencia": "alta",
       "motivo": "Tratamiento oncológico", "componente": "Plaquetas",
-      "unidades_requeridas": 5, "unidades_reunidas": 2, "verificada": true, "estado": "activa",
-      "creada_en": "2026-12-06T10:40:00-07:00", "actualizada_en": "2026-12-06T10:40:00-07:00"
+      "unidades_requeridas": 5, "unidades_reunidas": 2, "estado": "verificada",
+      "telefono_contacto": "612-000-0303", "comprobante": null,
+      "creada_en": "2026-12-06T10:40:00-07:00", "actualizada_en": "2026-12-06T10:40:00-07:00", "verificada_en": "2026-12-06T10:50:00-07:00"
     },
     {
       "id": 4, "paciente_id": 4, "hospital_id": 4, "tipo_sangre": "O+", "urgencia": "alta",
       "motivo": "Cirugía programada", "componente": "Sangre total",
-      "unidades_requeridas": 4, "unidades_reunidas": 1, "verificada": true, "estado": "activa",
-      "creada_en": "2026-12-06T09:40:00-07:00", "actualizada_en": "2026-12-06T09:40:00-07:00"
+      "unidades_requeridas": 4, "unidades_reunidas": 1, "estado": "verificada",
+      "telefono_contacto": "613-000-0404", "comprobante": null,
+      "creada_en": "2026-12-06T09:40:00-07:00", "actualizada_en": "2026-12-06T09:40:00-07:00", "verificada_en": "2026-12-06T09:50:00-07:00"
     },
     {
       "id": 5, "paciente_id": 5, "hospital_id": 5, "tipo_sangre": "A-", "urgencia": "alta",
       "motivo": "Atención a paciente hospitalizado", "componente": "Sangre total",
-      "unidades_requeridas": 3, "unidades_reunidas": 1, "verificada": true, "estado": "activa",
-      "creada_en": "2026-12-06T09:10:00-07:00", "actualizada_en": "2026-12-06T09:10:00-07:00"
+      "unidades_requeridas": 3, "unidades_reunidas": 1, "estado": "verificada",
+      "telefono_contacto": "613-000-0505", "comprobante": null,
+      "creada_en": "2026-12-06T09:10:00-07:00", "actualizada_en": "2026-12-06T09:10:00-07:00", "verificada_en": "2026-12-06T09:20:00-07:00"
     },
     {
       "id": 6, "paciente_id": 6, "hospital_id": 6, "tipo_sangre": "AB+", "urgencia": "alta",
       "motivo": "Tratamiento de anemia severa", "componente": "Plaquetas",
-      "unidades_requeridas": 4, "unidades_reunidas": 2, "verificada": true, "estado": "activa",
-      "creada_en": "2026-12-06T08:30:00-07:00", "actualizada_en": "2026-12-06T08:30:00-07:00"
+      "unidades_requeridas": 4, "unidades_reunidas": 2, "estado": "verificada",
+      "telefono_contacto": "615-000-0606", "comprobante": null,
+      "creada_en": "2026-12-06T08:30:00-07:00", "actualizada_en": "2026-12-06T08:30:00-07:00", "verificada_en": "2026-12-06T08:40:00-07:00"
     }
   ]
 }

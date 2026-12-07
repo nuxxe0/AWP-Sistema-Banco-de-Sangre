@@ -361,17 +361,69 @@
   background: var(--color-primary);
 }
 
-/* Botones de supervisor: empujados al fondo para alinear tarjetas */
+/* Botón de supervisor (Figma): uno solo, a todo lo ancho y empujado al fondo */
 .solicitud-card__actions {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--space-3);
   margin-top: auto;
   padding-top: var(--space-5);
 }
 
-.solicitud-card__actions .btn {
-  padding-inline: var(--space-3);
+.solicitud-card--pendiente {
+  border-style: dashed;
+  border-color: #fdba74;
+}
+
+/* ---------- Pestañas del supervisor ---------- */
+.tabs {
+  display: flex;
+  gap: var(--space-1);
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-chip);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  min-height: 2.5rem;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-muted);
+  font: inherit;
+  font-size: var(--text-base);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tab:hover {
+  color: var(--color-text-strong);
+}
+
+.tab.is-active {
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  box-shadow: 0 0.0625rem 0.1875rem rgb(16 24 40 / 0.12);
+}
+
+.tab .count-badge {
+  background: var(--color-surface);
+}
+
+.tab.is-active .count-badge {
+  background: var(--color-chip);
+}
+
+.tab .count-badge--alert,
+.tab.is-active .count-badge--alert {
+  background: var(--color-primary);
+  color: #fff;
 }
 
 /* ==========================================================

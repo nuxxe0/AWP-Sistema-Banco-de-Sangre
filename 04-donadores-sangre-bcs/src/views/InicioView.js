@@ -1,33 +1,68 @@
 import "../styles/views/inicio.css";
-import { getSolicitudes, calcularKpis } from "../services/solicitudesService.js";
+import {
+  getSolicitudesPublicas,
+  getSolicitudesVerificadas,
+  getSolicitudesPendientes,
+  calcularKpis,
+} from "../services/solicitudesService.js";
 import { isSupervisor } from "../services/roleService.js";
 import SolicitudCard from "../components/SolicitudCard.js";
+import { abrirRevision } from "../components/RevisionModal.js";
 import { ICONS } from "../components/icons.js";
 import { MUNICIPIOS, TIPOS_SANGRE } from "../utils/constants.js";
+import { takeFlash } from "../utils/flash.js";
 
 // Vista · Inicio (Alertas urgentes)
-//   Supervisor: KPIs + tarjetas con "Editar paciente" y "Ver compatibles".
-//   Usuario:    filtros + tarjetas.
-// Los filtros viven en la URL (?municipio=La%20Paz&tipo=O-) para poder
-// compartir o recargar la búsqueda.
+//   Usuario:    solo solicitudes VERIFICADAS y sin datos sensibles
+//               (el servicio ya elimina teléfono y comprobante).
+//   Supervisor: KPIs + pestañas "Solicitudes activas" / "Pendientes de
+//               revisión". Cada tarjeta abre el detalle completo en un modal
+//               con las acciones de moderación.
+// Filtros y pestaña viven en la URL (?municipio=…&tipo=…&vista=pendientes).
 
-let solicitudes = [];
+const state = { activas: [], pendientes: [], vista: "activas", filtros: { municipio: "", tipo: "" } };
 
-function filtrosDesdeUrl(query) {
+function leerUrl(query) {
   const municipio = query.get("municipio") ?? "";
   // URLSearchParams convierte "+" en espacio: "A+" llega como "A "
   const tipo = (query.get("tipo") ?? "").replace(" ", "+");
-  return {
+  state.filtros = {
     municipio: MUNICIPIOS.includes(municipio) ? municipio : "",
     tipo: TIPOS_SANGRE.includes(tipo) ? tipo : "",
   };
+  state.vista = isSupervisor() && query.get("vista") === "pendientes" ? "pendientes" : "activas";
 }
 
-const filtrar = ({ municipio, tipo }) =>
-  solicitudes.filter((s) => (!municipio || s.municipio === municipio) && (!tipo || s.tipoSangre === tipo));
+function escribirUrl() {
+  const params = new URLSearchParams();
+  if (state.filtros.municipio) params.set("municipio", state.filtros.municipio);
+  if (state.filtros.tipo) params.set("tipo", state.filtros.tipo);
+  if (state.vista === "pendientes") params.set("vista", "pendientes");
+  const search = params.toString();
+  window.history.replaceState({}, "", window.location.pathname + (search ? `?${search}` : ""));
+}
+
+async function cargarDatos() {
+  if (isSupervisor()) {
+    [state.activas, state.pendientes] = await Promise.all([getSolicitudesVerificadas(), getSolicitudesPendientes()]);
+  } else {
+    state.activas = await getSolicitudesPublicas();
+    state.pendientes = [];
+  }
+}
+
+const filtrar = (lista) => {
+  const { municipio, tipo } = state.filtros;
+  return lista.filter((s) => (!municipio || s.municipio === municipio) && (!tipo || s.tipoSangre === tipo));
+};
+
+const listaActual = () => filtrar(state.vista === "pendientes" ? state.pendientes : state.activas);
+
+/* ───────────── Plantillas ───────────── */
 
 function renderKpis() {
-  const { activas, criticas, faltantes } = calcularKpis(solicitudes);
+  if (!isSupervisor()) return "";
+  const { activas, criticas, faltantes } = calcularKpis(state.activas);
   const kpi = (valor, etiqueta, icono, critico = false) => `
     <li class="kpi ${critico ? "kpi--critical" : ""}">
       <div>
@@ -44,17 +79,50 @@ function renderKpis() {
     </ul>`;
 }
 
-function renderGrid(filtros) {
-  const lista = filtrar(filtros);
+function renderHead() {
+  const total = listaActual().length;
+  if (!isSupervisor()) {
+    return `
+      <h2 class="section-head__title">Solicitudes activas</h2>
+      <span class="count-badge">${total}</span>
+      <span class="section-head__meta">Críticas primero</span>`;
+  }
+  const pendientes = filtrar(state.pendientes).length;
+  const activas = filtrar(state.activas).length;
+  const tab = (id, etiqueta, cuenta, extra = "") => `
+    <button type="button" role="tab" class="tab ${state.vista === id ? "is-active" : ""}" data-vista="${id}"
+            id="tab-${id}" aria-selected="${state.vista === id}" aria-controls="solicitudes-grid">
+      <span class="tab__label">${etiqueta}</span>
+      <span class="count-badge ${extra}">${cuenta}</span>
+    </button>`;
+  return `
+    <div class="tabs" role="tablist" aria-label="Solicitudes">
+      ${tab("activas", "Solicitudes activas", activas)}
+      ${tab("pendientes", "Pendientes de revisión", pendientes, pendientes ? "count-badge--alert" : "")}
+    </div>
+    <span class="section-head__meta">${state.vista === "pendientes" ? "Más antiguas primero" : "Críticas primero"}</span>`;
+}
+
+function renderGrid() {
+  const lista = listaActual();
   if (!lista.length) {
+    const hayFiltros = state.filtros.municipio || state.filtros.tipo;
+    if (state.vista === "pendientes" && !hayFiltros) {
+      return `
+        <div class="empty-state">
+          <span class="empty-state__icon">${ICONS.inbox}</span>
+          <h3>No hay solicitudes por revisar</h3>
+          <p>Las solicitudes enviadas desde “Registrar paciente” aparecerán aquí.</p>
+        </div>`;
+    }
     return `
       <div class="empty-state">
         <h3>Sin solicitudes con estos filtros</h3>
         <p>Prueba con otro municipio o tipo de sangre.</p>
       </div>`;
   }
-  const supervisor = isSupervisor();
-  return lista.map((s) => SolicitudCard(s, { supervisor })).join("");
+  const variante = !isSupervisor() ? "publica" : state.vista === "pendientes" ? "pendiente" : "supervisor";
+  return lista.map((s) => SolicitudCard(s, { variante })).join("");
 }
 
 const pill = (value, label, checked) => `
@@ -63,15 +131,18 @@ const pill = (value, label, checked) => `
     <span>${label}</span>
   </label>`;
 
+/* ───────────── Vista ───────────── */
+
 export default async function InicioView({ query }) {
-  solicitudes = await getSolicitudes();
-  const filtros = filtrosDesdeUrl(query);
+  leerUrl(query);
+  await cargarDatos();
+  const { filtros } = state;
 
   return `
     <section class="inicio" aria-labelledby="inicio-title">
       <h1 id="inicio-title" class="sr-only" tabindex="-1">Solicitudes urgentes de sangre en Baja California Sur</h1>
 
-      ${isSupervisor() ? renderKpis() : ""}
+      <div id="inicio-kpis">${renderKpis()}</div>
 
       <form class="filtros" id="filtros" aria-label="Filtrar solicitudes">
         <div class="filtros__municipios" role="radiogroup" aria-labelledby="filtro-municipio">
@@ -94,16 +165,12 @@ export default async function InicioView({ query }) {
         </label>
       </form>
 
-      <div class="section-head">
-        <h2 class="section-head__title">Solicitudes activas</h2>
-        <span class="count-badge" id="solicitudes-count">${filtrar(filtros).length}</span>
-        <span class="section-head__meta">Críticas primero</span>
-      </div>
+      <div class="section-head" id="inicio-head">${renderHead()}</div>
 
       <p class="inicio__aviso" id="inicio-aviso" role="status" hidden></p>
 
-      <div class="solicitudes-grid" id="solicitudes-grid">
-        ${renderGrid(filtros)}
+      <div class="solicitudes-grid" id="solicitudes-grid" ${isSupervisor() ? 'role="tabpanel"' : ""}>
+        ${renderGrid()}
       </div>
     </section>
   `;
@@ -112,31 +179,54 @@ export default async function InicioView({ query }) {
 export function afterRender(root) {
   const vista = root.querySelector(".inicio");
   const form = vista.querySelector("#filtros");
+  const kpis = vista.querySelector("#inicio-kpis");
+  const head = vista.querySelector("#inicio-head");
   const grid = vista.querySelector("#solicitudes-grid");
-  const count = vista.querySelector("#solicitudes-count");
   const aviso = vista.querySelector("#inicio-aviso");
+
+  const pintar = () => {
+    kpis.innerHTML = renderKpis();
+    head.innerHTML = renderHead();
+    grid.innerHTML = renderGrid();
+    if (isSupervisor()) grid.setAttribute("aria-labelledby", `tab-${state.vista}`);
+  };
+
+  const mostrarAviso = (mensaje) => {
+    aviso.textContent = mensaje;
+    aviso.hidden = false;
+  };
+
+  // Mensaje que dejó otra vista antes de volver (p. ej. "Cambios guardados")
+  const flash = takeFlash();
+  if (flash) mostrarAviso(flash);
 
   form.addEventListener("submit", (event) => event.preventDefault());
 
   form.addEventListener("change", () => {
     const data = new FormData(form);
-    const filtros = { municipio: data.get("municipio") ?? "", tipo: data.get("tipo") ?? "" };
-    grid.innerHTML = renderGrid(filtros);
-    count.textContent = filtrar(filtros).length;
-
-    // Filtros en la URL sin crear entradas de historial
-    const params = new URLSearchParams();
-    if (filtros.municipio) params.set("municipio", filtros.municipio);
-    if (filtros.tipo) params.set("tipo", filtros.tipo);
-    const search = params.toString();
-    window.history.replaceState({}, "", window.location.pathname + (search ? `?${search}` : ""));
+    state.filtros = { municipio: data.get("municipio") ?? "", tipo: data.get("tipo") ?? "" };
+    pintar();
+    escribirUrl();
   });
 
-  // "Ver compatibles" (Supervisor): la búsqueda de donadores llega en un módulo posterior
-  vista.addEventListener("click", (event) => {
-    const boton = event.target.closest("[data-action='compatibles']");
-    if (!boton) return;
-    aviso.textContent = `La búsqueda de donadores compatibles con ${boton.dataset.tipo} estará disponible en el módulo de Donadores.`;
-    aviso.hidden = false;
+  vista.addEventListener("click", async (event) => {
+    const tab = event.target.closest("[data-vista]");
+    if (tab) {
+      state.vista = tab.dataset.vista;
+      pintar();
+      escribirUrl();
+      head.querySelector(`[data-vista="${state.vista}"]`)?.focus();
+      return;
+    }
+
+    // Supervisor: "Editar paciente" / "Revisar solicitud" → modal con detalle completo
+    const boton = event.target.closest("[data-action='detalle']");
+    if (boton && isSupervisor()) {
+      await abrirRevision(boton.dataset.id, async (mensaje) => {
+        await cargarDatos();
+        pintar();
+        mostrarAviso(mensaje);
+      });
+    }
   });
 }
