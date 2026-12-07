@@ -9,22 +9,25 @@ import catalogos from "./routes/catalogos.js";
 import suscripciones from "./routes/suscripciones.js";
 
 const PORT = Number(process.env.PORT) || 3001;
-// CORS: localhost (dev y preview de Vite) siempre permitido + los orígenes de
-// CORS_ORIGIN (separados por comas; se ignora la "/" final, p. ej. el dominio
-// de Vercel) + los deploys de preview de Vercel de este proyecto.
+// CORS: localhost (dev y preview de Vite) y el frontend oficial en Vercel
+// siempre permitidos + los orígenes de CORS_ORIGIN (separados por comas; se
+// ignora la "/" final) + los deploys de preview de Vercel de este proyecto.
 const LOCALES = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173"];
+const PRODUCCION = ["https://awp-sistema-banco-de-sangre.vercel.app"];
 const ORIGENES = [
   ...new Set([
     ...LOCALES,
+    ...PRODUCCION,
     ...(process.env.CORS_ORIGIN ?? "")
       .split(",")
       .map((o) => o.trim().replace(/\/+$/, ""))
       .filter(Boolean),
   ]),
 ];
-// Nombre del proyecto en Vercel (VERCEL_PROJECT, por defecto "dona-bcs"):
-// acepta https://dona-bcs.vercel.app y https://dona-bcs-<lo-que-sea>.vercel.app
-const PROYECTO_VERCEL = (process.env.VERCEL_PROJECT ?? "dona-bcs").trim().toLowerCase();
+// Nombre del proyecto en Vercel (VERCEL_PROJECT, por defecto
+// "awp-sistema-banco-de-sangre"): acepta https://awp-sistema-banco-de-sangre.vercel.app
+// y los previews https://awp-sistema-banco-de-sangre-<lo-que-sea>.vercel.app
+const PROYECTO_VERCEL = (process.env.VERCEL_PROJECT ?? "awp-sistema-banco-de-sangre").trim().toLowerCase();
 const PREVIEW_VERCEL = PROYECTO_VERCEL
   ? new RegExp(`^https://${PROYECTO_VERCEL.replace(/[^a-z0-9-]/g, "")}(-[a-z0-9-]+)?\\.vercel\\.app$`)
   : null;
