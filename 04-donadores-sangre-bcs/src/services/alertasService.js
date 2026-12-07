@@ -11,8 +11,12 @@
 //   - el Supervisor publica una CAMPAÑA nueva.
 // En ambos casos se respeta el municipio elegido ("" = todos).
 //
-// Nota: sin backend, la alerta solo llega a este navegador (demo en un mismo
-// equipo). Con API real se enviaría como Web Push desde el servidor.
+// Con VITE_API_URL, la preferencia también se registra de forma anónima en
+// POST /api/suscripciones (tabla suscripciones_notificaciones).
+// Nota: las alertas todavía se generan en el navegador donde actúa el
+// Supervisor. Para avisar a otros dispositivos falta Web Push (service
+// worker + claves VAPID) usando esas suscripciones.
+import { api, isApiEnabled } from "./apiClient.js";
 import { TIPOS_SANGRE, MUNICIPIOS, URGENCIAS } from "../utils/constants.js";
 import { fechaLegible, hora12 } from "../utils/fechas.js";
 
@@ -73,7 +77,56 @@ export function setPreferencias({ tipoSangre = null, municipio = "" }) {
   };
   guardar(PREF_KEY, p);
   emitir("alertas:preferencias");
+  sincronizarSuscripcion(); // en segundo plano; si no hay red se reintenta después
   return p;
+}
+
+/* ───────────── Sincronización con la API (POST /suscripciones) ───────────── */
+// Token ALEATORIO del dispositivo: no identifica a la persona (LFPDPPP).
+
+const TOKEN_KEY = "dona-bcs:dispositivo";
+const PENDIENTE_KEY = "dona-bcs:suscripcion-pendiente";
+
+function tokenDispositivo({ crear }) {
+  let token = leer(TOKEN_KEY, null);
+  if (!token && crear) {
+    token =
+      globalThis.crypto?.randomUUID?.() ??
+      `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}-${Math.random().toString(36).slice(2)}`;
+    guardar(TOKEN_KEY, token);
+  }
+  return token;
+}
+
+/** @returns {Promise<"local"|"sincronizada"|"pendiente">} */
+export async function sincronizarSuscripcion() {
+  if (!isApiEnabled()) return "local";
+  const { tipoSangre, municipio } = getPreferencias();
+  const token = tokenDispositivo({ crear: Boolean(tipoSangre) });
+  try {
+    if (tipoSangre) {
+      await api.post("/suscripciones", { endpoint_token: token, tipo_sangre: tipoSangre, municipio: municipio || null });
+    } else if (token) {
+      await api.delete(`/suscripciones/${encodeURIComponent(token)}`).catch((error) => {
+        if (error.status !== 404) throw error; // ya no existía: nada que borrar
+      });
+    }
+    guardar(PENDIENTE_KEY, false);
+    return "sincronizada";
+  } catch {
+    guardar(PENDIENTE_KEY, true); // se reintenta al recuperar la conexión
+    return "pendiente";
+  }
+}
+
+/** Reintenta enviar las preferencias que quedaron pendientes (al abrir la app o volver la red). */
+export function iniciarSincronizacion() {
+  if (typeof window === "undefined") return;
+  const reintentar = () => {
+    if (leer(PENDIENTE_KEY, false)) sincronizarSuscripcion();
+  };
+  window.addEventListener("online", reintentar);
+  reintentar();
 }
 
 /* ───────────── Historial ───────────── */

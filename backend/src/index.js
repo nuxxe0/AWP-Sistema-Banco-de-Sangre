@@ -1,0 +1,71 @@
+// API REST de Dona BCS — Node.js + Express 5 + PostgreSQL.
+// Express 5 envía al manejador de errores los errores de las rutas async.
+import express from "express";
+import cors from "cors";
+import { query } from "./db.js";
+import solicitudes from "./routes/solicitudes.js";
+import publicaciones from "./routes/publicaciones.js";
+import catalogos from "./routes/catalogos.js";
+import suscripciones from "./routes/suscripciones.js";
+
+const PORT = Number(process.env.PORT) || 3001;
+const ORIGENES = (process.env.CORS_ORIGIN ?? "http://localhost:5173,http://127.0.0.1:5173")
+  .split(",")
+  .map((o) => o.trim())
+  .filter(Boolean);
+
+const app = express();
+app.disable("x-powered-by");
+
+app.use(
+  cors({
+    origin: (origen, listo) => listo(null, !origen || ORIGENES.includes(origen)),
+    methods: ["GET", "POST", "PUT", "DELETE"],
+  }),
+);
+// Los comprobantes viajan como data URL Base64 dentro del JSON
+app.use(express.json({ limit: "5mb" }));
+
+/* ───────────── Rutas ───────────── */
+
+app.get("/api/health", async (req, res) => {
+  try {
+    const { rows } = await query("SELECT now() AS hora, current_database() AS base, version() AS version");
+    res.json({
+      status: "ok",
+      api: "Dona BCS",
+      database: "conectada",
+      base: rows[0].base,
+      hora_servidor: rows[0].hora,
+      postgres: rows[0].version.split(" ").slice(0, 2).join(" "),
+    });
+  } catch (error) {
+    res.status(503).json({ status: "error", database: "sin conexión", message: error.message });
+  }
+});
+
+app.use("/api/solicitudes", solicitudes);
+app.use("/api/publicaciones", publicaciones);
+app.use("/api/suscripciones", suscripciones);
+app.use("/api", catalogos);
+
+app.use("/api", (req, res) => res.status(404).json({ message: `No existe ${req.method} ${req.originalUrl}.` }));
+
+/* ───────────── Errores → JSON { message } ───────────── */
+
+// eslint-disable-next-line no-unused-vars
+app.use((error, req, res, next) => {
+  if (error.type === "entity.parse.failed") return res.status(400).json({ message: "JSON mal formado." });
+  if (error.type === "entity.too.large") return res.status(413).json({ message: "La petición es demasiado grande." });
+  if (error.status) return res.status(error.status).json({ message: error.message });
+  // Restricciones de PostgreSQL (CHECK, FK, tipos) → 400
+  if (["23502", "23503", "23514", "22P02", "22007", "22008", "22001"].includes(error.code)) {
+    return res.status(400).json({ message: "Datos no válidos.", detalle: error.detail ?? error.message });
+  }
+  console.error(error);
+  res.status(500).json({ message: "Error interno del servidor." });
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`API Dona BCS escuchando en http://localhost:${PORT}/api (CORS: ${ORIGENES.join(", ")})`);
+});

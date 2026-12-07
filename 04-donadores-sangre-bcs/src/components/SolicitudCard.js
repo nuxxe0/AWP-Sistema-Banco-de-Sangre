@@ -2,12 +2,14 @@
 //
 // Variantes:
 //   "publica"    → modo Usuario: sin acciones.
-//   "supervisor" → solicitud verificada: botón "Editar paciente" (abre el detalle).
+//   "supervisor" → solicitud verificada: − / + de unidades reunidas, insignia
+//                  "Meta cubierta" con "Marcar como completada" y "Editar paciente".
 //   "pendiente"  → por revisar: insignia "Pendiente de revisión" y botón "Revisar solicitud".
 //   "previa"     → vista previa sin acciones.
 // La tarjeta nunca muestra el teléfono ni el comprobante: esos datos solo
 // aparecen en el panel de detalle del supervisor (SolicitudDetalle.js).
 import { ICONS } from "./icons.js";
+import UnidadesStepper, { metaCubiertaBadge } from "./UnidadesStepper.js";
 import { URGENCIAS } from "../utils/constants.js";
 import { escapeHtml } from "../utils/format.js";
 
@@ -23,21 +25,32 @@ export default function SolicitudCard(s, { variante = "publica" } = {}) {
       ? `<span class="badge badge--verified">${ICONS.checkCircle}Verificada</span>`
       : "";
 
+  // Supervisor (solicitud activa): − / + de unidades y cierre al cubrir la meta
+  const gestion = variante === "supervisor";
+  const meta = gestion && s.metaCubierta ? metaCubiertaBadge() : "";
+
   let acciones = "";
-  if (variante === "supervisor") {
-    acciones = `<button type="button" class="btn btn--primary" data-action="detalle" data-id="${escapeHtml(s.id)}">Editar paciente</button>`;
+  if (gestion) {
+    acciones = `
+      ${
+        s.metaCubierta
+          ? `<button type="button" class="btn btn--success" data-action="completar" data-id="${escapeHtml(s.id)}">${ICONS.checkCircle}Marcar como completada</button>`
+          : ""
+      }
+      <button type="button" class="btn btn--primary" data-action="detalle" data-id="${escapeHtml(s.id)}">Editar paciente</button>`;
   } else if (pendiente) {
     acciones = `<button type="button" class="btn btn--primary" data-action="detalle" data-id="${escapeHtml(s.id)}">Revisar solicitud</button>`;
   }
 
   return `
     <article class="solicitud-card ${critica ? "solicitud-card--critica" : ""} ${pendiente ? "solicitud-card--pendiente" : ""}"
-             aria-labelledby="${titleId}">
+             aria-labelledby="${titleId}" data-solicitud-id="${escapeHtml(s.id)}">
       <div class="solicitud-card__top">
         <span class="blood-circle ${critica ? "blood-circle--critica" : ""}" aria-label="Tipo de sangre ${escapeHtml(s.tipoSangre)}">${escapeHtml(s.tipoSangre)}</span>
         <div class="solicitud-card__badges">
           <span class="badge ${critica ? "badge--critical" : "badge--high"}">${urgencia}</span>
           ${estado}
+          ${meta}
         </div>
       </div>
 
@@ -52,10 +65,17 @@ export default function SolicitudCard(s, { variante = "publica" } = {}) {
       <p class="solicitud-card__component">Componente: ${escapeHtml(s.componente)}</p>
 
       <div class="solicitud-card__progress">
-        <p class="progress-label">
-          <span><strong>${s.unidadesReunidas} de ${s.unidadesRequeridas}</strong> unidades reunidas</span>
-          <span>${s.porcentaje}%</span>
-        </p>
+        ${
+          gestion
+            ? `<div class="progress-label progress-label--gestion">
+                 <span><strong>${s.unidadesReunidas} de ${s.unidadesRequeridas}</strong> unidades reunidas</span>
+                 <span class="progress-label__end">${UnidadesStepper(s)}<span>${s.porcentaje}%</span></span>
+               </div>`
+            : `<p class="progress-label">
+                 <span><strong>${s.unidadesReunidas} de ${s.unidadesRequeridas}</strong> unidades reunidas</span>
+                 <span>${s.porcentaje}%</span>
+               </p>`
+        }
         <div class="progress" role="progressbar" aria-label="Unidades reunidas"
              aria-valuemin="0" aria-valuemax="${s.unidadesRequeridas}" aria-valuenow="${s.unidadesReunidas}"
              aria-valuetext="${s.unidadesReunidas} de ${s.unidadesRequeridas} unidades">

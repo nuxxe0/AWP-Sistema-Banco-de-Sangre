@@ -17,6 +17,7 @@ export const ESTADOS = Object.freeze({
   PENDIENTE: "pendiente", // enviada desde "Registrar paciente", espera revisión
   VERIFICADA: "verificada", // aprobada por un supervisor: visible en Inicio
   RECHAZADA: "rechazada", // descartada por un supervisor (no se publica)
+  COMPLETADA: "completada", // meta de unidades cubierta y cerrada por un supervisor
 });
 
 export const MAX_UNIDADES = 30;

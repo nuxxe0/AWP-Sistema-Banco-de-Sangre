@@ -95,7 +95,7 @@ const ordenarArticulos = (lista) => [...lista].sort((a, b) => Number(a.id) - Num
 async function leerFilas() {
   if (isApiEnabled()) {
     try {
-      return await api.get("/publicaciones");
+      return await api.get("/publicaciones", { cache: true });
     } catch (error) {
       console.warn("API no disponible, se usan las publicaciones locales:", error.message);
     }

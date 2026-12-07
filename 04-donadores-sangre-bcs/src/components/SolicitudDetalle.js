@@ -2,8 +2,10 @@
 // Incluye los datos sensibles: teléfono del familiar/responsable y el
 // comprobante médico adjunto. Las acciones dependen del estado:
 //   pendiente  → Aceptar y publicar · Rechazar · Editar · Eliminar
-//   verificada → Editar · Eliminar
+//   verificada → − / + de unidades · Editar · Dar de baja
+//                (+ "Marcar como completada" cuando la meta está cubierta)
 import { ICONS } from "./icons.js";
+import UnidadesStepper, { metaCubiertaBadge } from "./UnidadesStepper.js";
 import { URGENCIAS, ESTADOS } from "../utils/constants.js";
 import { escapeHtml } from "../utils/format.js";
 import { formatBytes } from "../utils/files.js";
@@ -45,21 +47,44 @@ function comprobante(c) {
 
 const dato = (etiqueta, valor) => `<div><dt>${etiqueta}</dt><dd>${valor}</dd></div>`;
 
+/** "UNIDADES": en una solicitud activa incluye el control − / + y "Meta cubierta". */
+export function unidadesDato(s) {
+  const activa = s.estado === ESTADOS.VERIFICADA;
+  return `
+    <dt>Unidades</dt>
+    <dd class="detalle__unidades">
+      <span>${s.unidadesReunidas} de ${s.unidadesRequeridas} reunidas (${s.porcentaje}%)</span>
+      ${activa ? UnidadesStepper(s) : ""}
+      ${activa && s.metaCubierta ? metaCubiertaBadge() : ""}
+    </dd>`;
+}
+
+/** Botones inferiores según el estado (se vuelven a pintar al cambiar las unidades). */
+export function accionesDetalle(s) {
+  const editar = (clase) =>
+    `<a class="btn ${clase}" href="/registrar-paciente?editar=${encodeURIComponent(s.id)}" data-link>Editar solicitud</a>`;
+  if (s.estado === ESTADOS.PENDIENTE) {
+    return `
+      <button type="button" class="btn btn--primary" data-modal-action="aceptar">${ICONS.check}Aceptar y publicar</button>
+      <button type="button" class="btn btn--outline" data-modal-action="rechazar">Rechazar</button>
+      ${editar("btn--outline")}
+      <button type="button" class="btn btn--danger-link" data-modal-action="eliminar">Eliminar</button>`;
+  }
+  return `
+    ${
+      s.estado === ESTADOS.VERIFICADA && s.metaCubierta
+        ? `<button type="button" class="btn btn--success" data-modal-action="completar">${ICONS.checkCircle}Marcar como completada</button>`
+        : ""
+    }
+    ${editar(s.metaCubierta ? "btn--outline" : "btn--primary")}
+    <button type="button" class="btn btn--danger-link" data-modal-action="eliminar">Dar de baja</button>`;
+}
+
 export default function SolicitudDetalle(s) {
-  const pendiente = s.estado === ESTADOS.PENDIENTE;
   const telefono = s.telefono
     ? `<a class="detalle__tel" href="tel:+52${s.telefono.replace(/\D/g, "")}">${ICONS.phone}${escapeHtml(s.telefono)}</a>`
     : "No registrado";
-
-  const acciones = pendiente
-    ? `
-      <button type="button" class="btn btn--primary" data-modal-action="aceptar">${ICONS.check}Aceptar y publicar</button>
-      <button type="button" class="btn btn--outline" data-modal-action="rechazar">Rechazar</button>
-      <a class="btn btn--outline" href="/registrar-paciente?editar=${encodeURIComponent(s.id)}" data-link>Editar solicitud</a>
-      <button type="button" class="btn btn--danger-link" data-modal-action="eliminar">Eliminar</button>`
-    : `
-      <a class="btn btn--primary" href="/registrar-paciente?editar=${encodeURIComponent(s.id)}" data-link>Editar solicitud</a>
-      <button type="button" class="btn btn--danger-link" data-modal-action="eliminar">Dar de baja</button>`;
+  const acciones = accionesDetalle(s);
 
   return `
     <div class="detalle">
@@ -81,7 +106,7 @@ export default function SolicitudDetalle(s) {
           <dl class="detalle__datos">
             ${dato("Motivo", escapeHtml(s.motivo))}
             ${dato("Componente", escapeHtml(s.componente))}
-            ${dato("Unidades", `${s.unidadesReunidas} de ${s.unidadesRequeridas} reunidas (${s.porcentaje}%)`)}
+            <div data-unidades-dato>${unidadesDato(s)}</div>
             ${dato("Horario del banco", escapeHtml(s.horario))}
             ${dato("Registrada", formatoFecha(s.creadaEn))}
             ${s.verificadaEn ? dato("Verificada", formatoFecha(s.verificadaEn)) : ""}

@@ -338,6 +338,22 @@
   color: var(--color-muted);
 }
 
+/* Supervisor: texto a la izquierda; − / + y porcentaje a la derecha */
+.progress-label--gestion {
+  align-items: center;
+}
+
+.progress-label__end {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progress-label__end > span:last-child {
+  min-width: 2.5rem;
+  text-align: right;
+}
+
 .progress-label strong {
   color: var(--color-text-strong);
   font-weight: 600;
@@ -364,6 +380,7 @@
 /* Botón de supervisor (Figma): uno solo, a todo lo ancho y empujado al fondo */
 .solicitud-card__actions {
   display: grid;
+  gap: var(--space-3);
   margin-top: auto;
   padding-top: var(--space-5);
 }

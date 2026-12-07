@@ -39,6 +39,51 @@
   background: var(--color-chip);
 }
 
+.btn--success {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.btn--success:hover {
+  background: #166534;
+}
+
+/* ---------- Control − / + de unidades (Supervisor) ---------- */
+.unidades-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.stepper-btn {
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-text-strong);
+  cursor: pointer;
+}
+
+.stepper-btn:hover:not(:disabled) {
+  border-color: var(--color-primary);
+  background: var(--color-primary-tint);
+  color: var(--color-primary);
+}
+
+.stepper-btn:disabled {
+  color: #c4c8cf;
+  cursor: not-allowed;
+}
+
+.stepper-btn svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
 .btn--danger {
   background: var(--color-primary-dark);
   color: #fff;
@@ -116,6 +161,12 @@
 .badge--verified {
   background: var(--color-success-soft);
   color: var(--color-success);
+}
+
+.badge--goal {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-weight: 600;
 }
 
 .badge--pending {
@@ -442,6 +493,13 @@
 .detalle__datos dd {
   margin: 0;
   color: var(--color-text-strong);
+}
+
+.detalle__datos .detalle__unidades {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
 }
 
 .detalle__privado {

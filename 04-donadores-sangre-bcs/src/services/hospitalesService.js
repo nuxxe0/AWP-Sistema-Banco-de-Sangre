@@ -17,7 +17,7 @@ const ordenar = (lista) => [...lista].sort((a, b) => a.orden - b.orden);
 export async function getHospitales() {
   if (isApiEnabled()) {
     try {
-      return ordenar((await api.get("/hospitales")).map((row) => mapHospital(row)));
+      return ordenar((await api.get("/hospitales", { cache: true })).map((row) => mapHospital(row)));
     } catch (error) {
       console.warn("API no disponible, se usan los hospitales locales:", error.message);
     }

@@ -15,6 +15,7 @@ import {
   marcarTodasLeidas,
   pedirPermiso,
   estadoPermiso,
+  iniciarSincronizacion,
 } from "../services/alertasService.js";
 
 const tiempo = new Intl.RelativeTimeFormat("es-MX", { numeric: "auto" });
@@ -261,4 +262,5 @@ export function mountHeaderAlertas(contenedor) {
   });
 
   pintarBotones();
+  iniciarSincronizacion(); // reenvía a la API una preferencia que quedó pendiente sin conexión
 }

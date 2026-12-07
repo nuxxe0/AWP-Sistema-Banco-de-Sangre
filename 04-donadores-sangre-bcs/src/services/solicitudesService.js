@@ -2,6 +2,7 @@
 //
 //   pendiente ──(supervisor acepta)──▶ verificada  → visible en Inicio
 //       └──────(supervisor rechaza)──▶ rechazada   → no se publica
+//   verificada ─(meta cubierta, supervisor la cierra)──▶ completada → sale de Inicio
 //   Cualquier solicitud puede eliminarse (baja definitiva).
 //
 // Contrato REST previsto (con VITE_API_URL configurada):
@@ -48,6 +49,7 @@ export function mapSolicitud(row, lookups = {}) {
     unidadesRequeridas: requeridas,
     unidadesReunidas: reunidas,
     porcentaje: percent(reunidas, requeridas),
+    metaCubierta: requeridas > 0 && reunidas >= requeridas,
     creadaEn: row.creada_en,
     actualizadaEn: row.actualizada_en,
     verificadaEn: row.verificada_en ?? null,
@@ -88,7 +90,8 @@ async function localLookups() {
 async function listar(estado) {
   if (isApiEnabled()) {
     try {
-      const rows = await api.get(`/solicitudes?estado=${encodeURIComponent(estado)}`);
+      // cache: el listado no trae teléfono ni comprobante, puede guardarse para usarlo sin conexión
+      const rows = await api.get(`/solicitudes?estado=${encodeURIComponent(estado)}`, { cache: true });
       return ordenarSolicitudes(rows.map((row) => mapSolicitud(row)));
     } catch (error) {
       console.warn("API no disponible, se usan los datos locales:", error.message);
@@ -260,6 +263,28 @@ export const rechazarSolicitud = (id, motivo = "") =>
     motivo_rechazo: String(motivo).trim().slice(0, 200) || null,
     rechazada_en: ahora(),
   });
+
+/**
+ * Supervisor: fija las unidades reunidas (botones − / +). El valor se acota a
+ * 0…unidades_requeridas y se guarda con PUT /solicitudes/:id o en localStorage.
+ */
+export async function actualizarUnidadesReunidas(id, valor) {
+  const actual = await getSolicitud(id);
+  if (!actual) throw new Error("La solicitud ya no existe.");
+  const n = Math.round(Number(valor));
+  if (!Number.isFinite(n)) throw new Error("Cantidad de unidades no válida.");
+  const reunidas = Math.min(actual.unidadesRequeridas, Math.max(0, n));
+  if (reunidas === actual.unidadesReunidas) return actual;
+  return cambiarEstado(id, { unidades_reunidas: reunidas });
+}
+
+/** Supervisor: cierra una solicitud con la meta cubierta → deja de mostrarse en Inicio. */
+export async function completarSolicitud(id) {
+  const actual = await getSolicitud(id);
+  if (!actual) throw new Error("La solicitud ya no existe.");
+  if (!actual.metaCubierta) throw new Error("Solo puedes completar una solicitud cuando su meta está cubierta.");
+  return cambiarEstado(id, { estado: ESTADOS.COMPLETADA, completada_en: ahora() });
+}
 
 /** Supervisor: baja definitiva (borra la solicitud y el paciente si queda sin solicitudes). */
 export async function eliminarSolicitud(id) {

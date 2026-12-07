@@ -1,20 +1,30 @@
 // Abre el detalle de una solicitud en un modal y atiende las acciones de
-// moderación del supervisor: aceptar, rechazar (con motivo opcional) y eliminar.
+// moderación del supervisor: aceptar, rechazar (con motivo opcional),
+// eliminar, ajustar unidades reunidas (− / +) y marcar como completada.
 // "Editar solicitud" es un enlace [data-link]: lo atiende el router y el modal
 // se cierra solo al cambiar de ruta.
 import { openModal } from "./Modal.js";
-import SolicitudDetalle from "./SolicitudDetalle.js";
-import { getSolicitud, verificarSolicitud, rechazarSolicitud, eliminarSolicitud } from "../services/solicitudesService.js";
+import SolicitudDetalle, { unidadesDato, accionesDetalle } from "./SolicitudDetalle.js";
+import {
+  getSolicitud,
+  verificarSolicitud,
+  rechazarSolicitud,
+  eliminarSolicitud,
+  actualizarUnidadesReunidas,
+  completarSolicitud,
+} from "../services/solicitudesService.js";
 import { alertarSolicitudVerificada } from "../services/alertasService.js";
 import { dataUrlABlobUrl } from "../utils/files.js";
 import { ESTADOS } from "../utils/constants.js";
 
 /**
  * @param {string|number} id
- * @param {(mensaje: string) => void} onCambio  se llama tras una acción exitosa
+ * @param {(mensaje: string) => void} onCambio  tras una acción que cierra el modal
+ * @param {{onActualizada?: (solicitud: object) => void}} [opciones]
+ *        onActualizada: cambio que NO cierra el modal (unidades − / +)
  */
-export async function abrirRevision(id, onCambio) {
-  const solicitud = await getSolicitud(id);
+export async function abrirRevision(id, onCambio, { onActualizada } = {}) {
+  let solicitud = await getSolicitud(id);
   if (!solicitud) {
     onCambio?.("La solicitud ya no existe.");
     return;
@@ -37,6 +47,8 @@ export async function abrirRevision(id, onCambio) {
       const acciones = dialog.querySelector("[data-acciones]");
       const rechazo = dialog.querySelector("[data-rechazo]");
       const error = dialog.querySelector("[data-error]");
+      const unidades = dialog.querySelector("[data-unidades-dato]");
+      let guardandoUnidades = false;
 
       const ejecutar = async (operacion, mensaje) => {
         error.hidden = true;
@@ -52,7 +64,34 @@ export async function abrirRevision(id, onCambio) {
         }
       };
 
+      /** − / +: guarda, repinta UNIDADES y los botones, y avisa a Inicio. */
+      const ajustarUnidades = async (boton) => {
+        if (guardandoUnidades) return;
+        guardandoUnidades = true;
+        const delta = Number(boton.dataset.unidadesDelta);
+        error.hidden = true;
+        try {
+          solicitud = await actualizarUnidadesReunidas(solicitud.id, solicitud.unidadesReunidas + delta);
+          unidades.innerHTML = unidadesDato(solicitud);
+          acciones.innerHTML = accionesDetalle(solicitud);
+          const mismo = unidades.querySelector(`[data-unidades-delta="${delta}"]:not(:disabled)`);
+          (mismo ?? unidades.querySelector("[data-unidades-delta]:not(:disabled)"))?.focus();
+          onActualizada?.(solicitud);
+        } catch (e) {
+          error.textContent = e.message;
+          error.hidden = false;
+        } finally {
+          guardandoUnidades = false;
+        }
+      };
+
       dialog.addEventListener("click", (event) => {
+        const stepper = event.target.closest("[data-unidades-delta]");
+        if (stepper) {
+          ajustarUnidades(stepper);
+          return;
+        }
+
         const boton = event.target.closest("[data-modal-action]");
         if (!boton) return;
         const accion = boton.dataset.modalAction;
@@ -62,6 +101,12 @@ export async function abrirRevision(id, onCambio) {
             // Al publicarla, avisa en la campana si es compatible con "Mi sangre"
             async () => alertarSolicitudVerificada(await verificarSolicitud(solicitud.id)),
             `Solicitud de ${solicitud.paciente} verificada y publicada en Inicio.`,
+          );
+        }
+        if (accion === "completar") {
+          ejecutar(
+            () => completarSolicitud(solicitud.id),
+            `Solicitud de ${solicitud.paciente} marcada como completada: la meta de unidades se cubrió.`,
           );
         }
         if (accion === "rechazar") {
