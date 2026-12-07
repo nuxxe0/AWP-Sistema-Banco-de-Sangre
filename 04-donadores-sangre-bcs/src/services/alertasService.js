@@ -162,6 +162,8 @@ export function alertarSolicitudVerificada(s) {
     if (!relacion) return null;
     if (municipio && s.municipio !== municipio) return null;
     const detalle = relacion === "exacta" ? `coincide con tu tipo ${tipoSangre}` : `compatible con tu tipo ${tipoSangre}`;
+    const faltantes = Math.max(0, (s.unidadesRequeridas ?? 0) - (s.unidadesReunidas ?? 0));
+    const unidades = s.unidadesRequeridas ? ` · Faltan ${faltantes} de ${s.unidadesRequeridas} unidades` : "";
     // Título + cuerpo se leen como:
     // "Urgencia crítica en Hospital …: Paciente AB+ necesita sangre (compatible con tu tipo A+)"
     return agregarAlerta({
@@ -169,7 +171,7 @@ export function alertarSolicitudVerificada(s) {
       tipo: "solicitud",
       relacion,
       titulo: `${URGENCIAS[s.urgencia]?.etiqueta ?? "Solicitud verificada"} en ${s.hospital}`,
-      texto: `Paciente ${s.tipoSangre} necesita sangre (${detalle}) · ${s.municipio}`,
+      texto: `Paciente ${s.tipoSangre} necesita sangre (${detalle}) · ${s.municipio}${unidades}`,
       url: `/?tipo=${encodeURIComponent(s.tipoSangre)}`,
     });
   } catch (error) {

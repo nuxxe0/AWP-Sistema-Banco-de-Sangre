@@ -7,6 +7,7 @@ import solicitudes from "./routes/solicitudes.js";
 import publicaciones from "./routes/publicaciones.js";
 import catalogos from "./routes/catalogos.js";
 import suscripciones from "./routes/suscripciones.js";
+import { conectarEventos, avisarCambiosSolicitudes } from "./eventos.js";
 
 const PORT = Number(process.env.PORT) || 3001;
 // CORS: localhost (dev y preview de Vite) y el frontend oficial en Vercel
@@ -39,7 +40,7 @@ app.disable("x-powered-by");
 app.use(
   cors({
     origin: (origen, listo) => listo(null, origenPermitido(origen)),
-    methods: ["GET", "POST", "PUT", "DELETE"],
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE"],
   }),
 );
 // Los comprobantes viajan como data URL Base64 dentro del JSON
@@ -63,7 +64,11 @@ app.get("/api/health", async (req, res) => {
   }
 });
 
-app.use("/api/solicitudes", solicitudes);
+// Tiempo real (Server-Sent Events): los navegadores abiertos reciben un aviso
+// cada vez que una solicitud se crea, aprueba, actualiza o elimina
+app.get("/api/eventos", conectarEventos);
+
+app.use("/api/solicitudes", avisarCambiosSolicitudes, solicitudes);
 app.use("/api/publicaciones", publicaciones);
 app.use("/api/suscripciones", suscripciones);
 app.use("/api", catalogos);

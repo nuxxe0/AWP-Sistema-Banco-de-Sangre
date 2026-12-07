@@ -4,10 +4,12 @@
 // - Monta "Mi sangre" y la campana de alertas (HeaderAlertas.js).
 // - Muestra el aviso "Modo sin conexión" (ConexionBanner.js).
 // - Botón luna/sol de modo claro / oscuro (ThemeToggle.js).
+// - Notificaciones de compatibilidad en tiempo real (notificacionesTiempoReal.js).
 import { getRole, setRole, ROLES } from "../services/roleService.js";
 import { mountHeaderAlertas } from "./HeaderAlertas.js";
 import { mountConexionBanner } from "./ConexionBanner.js";
 import { mountThemeToggle } from "./ThemeToggle.js";
+import { iniciarNotificacionesTiempoReal } from "../services/notificacionesTiempoReal.js";
 
 const ROLE_LABEL = { [ROLES.USUARIO]: "Usuario", [ROLES.SUPERVISOR]: "Supervisor" };
 
@@ -41,4 +43,5 @@ export function mountAppShell() {
   mountHeaderAlertas(document.querySelector("[data-header-alertas]"));
   mountConexionBanner();
   mountThemeToggle(document.querySelector("[data-theme-toggle]"));
+  iniciarNotificacionesTiempoReal(); // SSE → notificación si la solicitud aprobada es compatible
 }

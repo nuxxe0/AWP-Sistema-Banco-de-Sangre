@@ -15,6 +15,8 @@ const TIMEOUT_MS = 8000;
 const CACHE_PREFIX = "dona-bcs:api-cache:";
 
 export const isApiEnabled = () => API_URL.length > 0;
+/** URL base de la API sin "/" final (p. ej. para EventSource en eventosService.js). */
+export const getApiUrl = () => API_URL;
 
 export class ApiError extends Error {
   /**

@@ -32,6 +32,7 @@ import { abrirRevision } from "../components/RevisionModal.js";
 import { ICONS } from "../components/icons.js";
 import { MUNICIPIOS, TIPOS_SANGRE } from "../utils/constants.js";
 import { takeFlash } from "../utils/flash.js";
+import { suscribirCambiosSolicitudes } from "../services/eventosService.js";
 
 // Vista · Inicio (Alertas urgentes)
 //   Usuario:    solo solicitudes VERIFICADAS y sin datos sensibles
@@ -40,9 +41,12 @@ import { takeFlash } from "../utils/flash.js";
 //               revisión". Cada tarjeta abre el detalle completo en un modal
 //               con las acciones de moderación.
 // Filtros y pestaña viven en la URL (?municipio=…&tipo=…&vista=pendientes).
+// Tiempo real: suscrita a GET /api/eventos (Server-Sent Events) y recarga al
+// volver a la pestaña (visibilitychange), sin recargar la página.
 
 const state = { activas: [], pendientes: [], vista: "activas", filtros: { municipio: "", tipo: "" } };
 let quitarEscuchaPreferencias = null; // evita acumular listeners al volver a Inicio
+let quitarTiempoReal = null; // conexión SSE + listeners de visibilidad/navegación
 
 function leerUrl(query) {
   const municipio = query.get("municipio") ?? "";
@@ -225,6 +229,44 @@ export function afterRender(root) {
   };
   window.addEventListener("alertas:preferencias", alCambiarPreferencias);
   quitarEscuchaPreferencias = () => window.removeEventListener("alertas:preferencias", alCambiarPreferencias);
+
+  // Tiempo real: otro navegador/celular creó, aprobó o actualizó una solicitud
+  quitarTiempoReal?.();
+  let recargaPendiente = null;
+  let recargando = false;
+  const recargar = () => {
+    clearTimeout(recargaPendiente);
+    // Agrupa avisos seguidos (p. ej. varios clics en − / +) en una sola recarga
+    recargaPendiente = setTimeout(async () => {
+      if (!vista.isConnected) return quitarTiempoReal?.();
+      if (recargando) return recargar();
+      recargando = true;
+      try {
+        await cargarDatos();
+        if (vista.isConnected) pintar();
+      } catch (error) {
+        console.warn("No se pudo actualizar la lista en tiempo real:", error.message);
+      } finally {
+        recargando = false;
+      }
+    }, 400);
+  };
+  const cancelarSse = suscribirCambiosSolicitudes(recargar);
+  const alCambiarVisibilidad = () => {
+    if (document.visibilityState === "visible") recargar();
+  };
+  const alSalirDeInicio = (event) => {
+    if (event.detail?.path !== "/") quitarTiempoReal?.();
+  };
+  document.addEventListener("visibilitychange", alCambiarVisibilidad);
+  window.addEventListener("route:start", alSalirDeInicio);
+  quitarTiempoReal = () => {
+    cancelarSse();
+    clearTimeout(recargaPendiente);
+    document.removeEventListener("visibilitychange", alCambiarVisibilidad);
+    window.removeEventListener("route:start", alSalirDeInicio);
+    quitarTiempoReal = null;
+  };
 
   // Mensaje que dejó otra vista antes de volver (p. ej. "Cambios guardados")
   const flash = takeFlash();

@@ -224,7 +224,10 @@ router.put("/:id", async (req, res) => {
 
     if (b.estado !== undefined && b.estado !== actual.estado) {
       f.estado = b.estado;
-      if (f.estado === "verificada") Object.assign(f, { verified_at: new Date(), motivo_rechazo: null });
+      if (f.estado === "verificada") {
+        Object.assign(f, { verified_at: new Date(), motivo_rechazo: null });
+        res.locals.aprobada = true; // eventos.js lo anuncia en tiempo real (notificaciones)
+      }
       if (f.estado === "rechazada") f.motivo_rechazo = texto(b.motivo_rechazo).slice(0, 200) || null;
       if (f.estado === "completada") {
         if (f.unidades_reunidas < f.unidades_totales) {
