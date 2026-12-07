@@ -7,7 +7,8 @@
 //   "pendiente"  → por revisar: insignia "Pendiente de revisión" y botón "Revisar solicitud".
 //   "previa"     → vista previa sin acciones.
 // Todas las variantes muestran "Puede recibir de: …" (matriz ABO/Rh de
-// utils/compatibilidadSangre.js) y "✓ Compatible contigo" según "Mi sangre".
+// utils/compatibilidadSangre.js) y, si hay tipo en "Mi sangre", la píldora
+// "✓ Compatible contigo" (verde) o "✕ No compatible contigo" (roja).
 // La tarjeta nunca muestra el teléfono ni el comprobante: esos datos solo
 // aparecen en el panel de detalle del supervisor (SolicitudDetalle.js).
 import { ICONS } from "./icons.js";
@@ -18,14 +19,21 @@ import { textoRecibeDe, relacionDonante } from "../utils/compatibilidadSangre.js
 import { getPreferencias } from "../services/alertasService.js";
 
 /**
- * Línea "Puede recibir de: …" y, si el tipo elegido en "Mi sangre" puede
- * donarle a este paciente, el indicador verde "✓ Compatible contigo".
+ * Línea "Puede recibir de: …" y, solo si el usuario eligió su tipo en
+ * "Mi sangre", el indicador:
+ *   verde "✓ Compatible contigo"  → puede donarle a este paciente
+ *   rojo  "✕ No compatible contigo" → no puede
+ * Sin tipo elegido no se muestra ninguna píldora.
  */
 function lineaCompatibilidad(s, miSangre) {
-  const relacion = relacionDonante(miSangre, s.tipoSangre);
-  const indicador = relacion
-    ? `<span class="compat-badge" title="${relacion === "exacta" ? "Mismo tipo que el tuyo" : `Tu tipo ${escapeHtml(miSangre)} es compatible`}">${ICONS.check}Compatible contigo</span>`
-    : "";
+  let indicador = "";
+  if (miSangre) {
+    const relacion = relacionDonante(miSangre, s.tipoSangre);
+    const tipo = escapeHtml(miSangre);
+    indicador = relacion
+      ? `<span class="compat-badge" title="${relacion === "exacta" ? "Mismo tipo que el tuyo" : `Tu tipo ${tipo} es compatible`}">${ICONS.check}Compatible contigo</span>`
+      : `<span class="compat-badge compat-badge--no" title="Tu tipo ${tipo} no puede donar a ${escapeHtml(s.tipoSangre)}">${ICONS.x}No compatible contigo</span>`;
+  }
   return `
     <p class="solicitud-card__compat">
       ${ICONS.droplet}

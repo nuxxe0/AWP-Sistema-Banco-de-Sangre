@@ -338,6 +338,13 @@
   height: 0.75rem;
 }
 
+/* "✕ No compatible contigo": rosa suave con borde sutil */
+.compat-badge--no {
+  background: #fef2f2;
+  color: #b91c1c;
+  box-shadow: inset 0 0 0 1px #fecaca;
+}
+
 .solicitud-card__place,
 .solicitud-card__schedule {
   display: flex;
