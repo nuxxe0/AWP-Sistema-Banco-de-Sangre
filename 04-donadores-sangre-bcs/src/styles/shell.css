@@ -144,6 +144,10 @@ svg {
   white-space: nowrap;
 }
 
+.app-nav__link[hidden] {
+  display: none; /* enlace que no corresponde al rol actual */
+}
+
 .app-nav__link:hover {
   background: rgb(255 255 255 / 0.1);
 }

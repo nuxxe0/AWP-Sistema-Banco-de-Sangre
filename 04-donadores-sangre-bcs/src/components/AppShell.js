@@ -1,15 +1,9 @@
 // Componente del SHELL (header).
 // - Marca el enlace activo de la navegación.
-// - Cambia el tercer enlace según el rol:
-//     Usuario    → "Quiero ser Donador"
-//     Supervisor → "Información y Campañas"
+// - "Quiero ser Donador" [data-role-link] solo existe para el Usuario.
+//   "Información y Campañas" es visible en ambos roles (Figma).
 // - Controla el botón píldora que alterna entre ambos roles.
 import { getRole, setRole, ROLES } from "../services/roleService.js";
-
-const ROLE_LINK = {
-  [ROLES.USUARIO]: { path: "/quiero-ser-donador", label: "Quiero ser Donador" },
-  [ROLES.SUPERVISOR]: { path: "/informacion-campanas", label: "Información y Campañas" },
-};
 
 const ROLE_LABEL = { [ROLES.USUARIO]: "Usuario", [ROLES.SUPERVISOR]: "Supervisor" };
 
@@ -30,11 +24,7 @@ function syncRole() {
   const other = role === ROLES.SUPERVISOR ? ROLES.USUARIO : ROLES.SUPERVISOR;
   const roleLink = document.querySelector("[data-role-link]");
   const toggle = document.querySelector("[data-role-toggle]");
-  const { path, label } = ROLE_LINK[role];
-
-  roleLink.href = path;
-  roleLink.dataset.path = path;
-  roleLink.textContent = label;
+  roleLink.hidden = role !== ROLES.USUARIO;
 
   toggle.textContent = ROLE_LABEL[role];
   toggle.setAttribute("aria-label", `Modo ${ROLE_LABEL[role]}. Cambiar a modo ${ROLE_LABEL[other]}`);

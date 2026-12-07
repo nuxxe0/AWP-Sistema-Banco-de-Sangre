@@ -1,0 +1,61 @@
+{
+  "_nota": "Datos semilla de Información y Campañas. tipo: campana | articulo. 'dias_desde_hoy' se convierte en 'fecha' (YYYY-MM-DD) al cargar por primera vez. Contenido: párrafos separados por línea en blanco, '## ' = subtítulo, '- ' = viñeta.",
+  "publicaciones": [
+    {
+      "id": 1,
+      "tipo": "campana",
+      "titulo": "Jornada Universitaria de Donación Altruista",
+      "institucion": "UABCS Campus La Paz & CETS BCS",
+      "municipio": "La Paz",
+      "fecha": "2027-11-15",
+      "hora_inicio": "08:00",
+      "hora_fin": "14:00",
+      "sede": "Poliforo Cultural Universitario, La Paz",
+      "descripcion": "La comunidad universitaria de la UABCS y el Centro Estatal de la Transfusión Sanguínea (CETS BCS) invitan a estudiantes, docentes, personal y público en general a donar sangre de forma voluntaria y altruista.\n\n## Requisitos básicos\n- Tener entre 18 y 65 años.\n- Pesar más de 50 kg.\n- Presentar identificación oficial vigente con fotografía.\n- Haber dormido bien y no estar en ayuno: desayuna ligero y evita alimentos grasosos.\n- No haber consumido bebidas alcohólicas en las 48 horas previas.\n\n## ¿Cómo participar?\nAcude al Poliforo Cultural Universitario en el horario indicado. El personal del banco de sangre hará una entrevista y una valoración breve para confirmar que puedes donar. Todo el proceso dura alrededor de una hora.\n\nUna sola donación puede ayudar hasta a tres pacientes. ¡Te esperamos!",
+      "creada_en": "2026-10-20T16:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "tipo": "campana",
+      "titulo": "Campaña Móvil: Dona Vida en San José",
+      "institucion": "HGZ No. 38 IMSS",
+      "municipio": "Los Cabos",
+      "dias_desde_hoy": 0,
+      "hora_inicio": "09:00",
+      "hora_fin": "15:00",
+      "sede": "San José del Cabo, BCS",
+      "descripcion": "La unidad móvil de donación del HGZ No. 38 IMSS recorre San José del Cabo para acercar la donación de sangre a la comunidad y abastecer al banco de sangre de Los Cabos.\n\n## Antes de acudir\n- Lleva identificación oficial vigente con fotografía.\n- Come algo ligero y bebe suficiente agua.\n- Si te hiciste un tatuaje o perforación en los últimos 12 meses, todavía no podrás donar.\n\nNo necesitas ser derechohabiente del IMSS para participar. El personal de salud te orientará durante todo el proceso.",
+      "creada_en": "2026-11-28T15:00:00.000Z"
+    },
+    {
+      "id": 3,
+      "tipo": "articulo",
+      "titulo": "¿Puedo donar sangre? Empieza aquí",
+      "categoria": "Requisitos NOM-253",
+      "lectura_min": 3,
+      "resumen": "Conoce cómo se valora tu elegibilidad y qué información confirmar con el banco de sangre.",
+      "contenido": "En México, la donación de sangre se rige por la Norma Oficial Mexicana NOM-253-SSA1-2012. Su objetivo es proteger tanto a quien dona como a quien recibe la transfusión.\n\n## Requisitos generales\n- Tener entre 18 y 65 años de edad.\n- Pesar 50 kg o más.\n- Sentirte en buen estado de salud el día de la donación.\n- Presentar una identificación oficial vigente con fotografía.\n\n## Situaciones que pueden posponer tu donación\n- Haberte hecho un tatuaje, perforación o acupuntura en los últimos 12 meses.\n- Haber tenido fiebre, gripe o alguna infección reciente.\n- Estar tomando ciertos medicamentos, como antibióticos.\n- Embarazo, parto o lactancia reciente.\n- Haber donado sangre total hace menos de 2 meses.\n\n## La valoración\nAntes de donar, el personal del banco de sangre te hará una entrevista confidencial y revisará tu presión arterial, temperatura, pulso y hemoglobina. Responde con sinceridad: es la mejor forma de cuidar tu salud y la del paciente.\n\nEsta información es orientativa. La decisión final la toma el personal de salud del banco de sangre.",
+      "creada_en": "2026-09-01T16:00:00.000Z"
+    },
+    {
+      "id": 4,
+      "tipo": "articulo",
+      "titulo": "Donar sangre: resolvamos tus dudas",
+      "categoria": "Mitos y Realidades",
+      "lectura_min": 3,
+      "resumen": "Información clara para reconocer mitos frecuentes y acercarte a la donación con confianza.",
+      "contenido": "Muchas personas no donan por ideas equivocadas. Aquí aclaramos algunas de las más comunes.\n\n## «Donar sangre engorda o adelgaza»\nFalso. La donación no cambia tu peso ni tu metabolismo.\n\n## «Me pueden contagiar alguna enfermedad»\nFalso. Todo el material que se usa es estéril, nuevo y desechable. Se abre frente a ti y se usa una sola vez.\n\n## «Me voy a quedar sin sangre»\nFalso. En una donación se extraen alrededor de 450 mL, y el cuerpo recupera ese volumen de líquido en uno o dos días.\n\n## «Si tengo un tatuaje nunca podré donar»\nFalso. Solo debes esperar 12 meses desde que te lo hiciste.\n\n## «Duele mucho»\nSolo sentirás un piquete breve al inicio. La extracción dura entre 8 y 15 minutos.\n\nSi tienes una duda específica sobre tu caso, consúltala con el personal del banco de sangre.",
+      "creada_en": "2026-09-02T16:00:00.000Z"
+    },
+    {
+      "id": 5,
+      "tipo": "articulo",
+      "titulo": "Antes y después de donar, cuídate",
+      "categoria": "Cuidados del Donante",
+      "lectura_min": 3,
+      "resumen": "Prepara tu visita y conoce la importancia de seguir las indicaciones del personal de salud.",
+      "contenido": "Unos cuidados sencillos hacen que la donación sea una experiencia tranquila y segura.\n\n## Antes de donar\n- Duerme bien la noche anterior.\n- No acudas en ayuno: come algo ligero y evita los alimentos grasosos.\n- Bebe suficiente agua.\n- Evita las bebidas alcohólicas en las 48 horas previas.\n- Lleva tu identificación oficial vigente.\n\n## Después de donar\n- Mantén presión sobre el sitio del piquete durante unos minutos.\n- Toma el refrigerio que te ofrezcan y quédate unos minutos en reposo.\n- Bebe más líquidos de lo habitual durante el día.\n- Evita cargar objetos pesados con ese brazo y no hagas ejercicio intenso ese día.\n- Si sientes mareo, acuéstate y eleva las piernas.\n\nSi tienes alguna molestia que no desaparece, comunícate con el banco de sangre donde donaste.",
+      "creada_en": "2026-09-03T16:00:00.000Z"
+    }
+  ]
+}

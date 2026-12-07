@@ -20,3 +20,15 @@ export const ESTADOS = Object.freeze({
 });
 
 export const MAX_UNIDADES = 30;
+
+/** Información y Campañas */
+export const TIPOS_PUBLICACION = Object.freeze({ CAMPANA: "campana", ARTICULO: "articulo" });
+
+export const CATEGORIAS_ARTICULO = ["Requisitos NOM-253", "Mitos y Realidades", "Cuidados del Donante"];
+
+/** Estado de una campaña según su fecha: insignia de la tarjeta. */
+export const ESTADOS_CAMPANA = Object.freeze({
+  EN_CURSO: "en-curso",
+  PROXIMA: "proxima",
+  FINALIZADA: "finalizada",
+});

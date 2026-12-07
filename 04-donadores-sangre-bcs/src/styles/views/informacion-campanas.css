@@ -1,8 +1,0 @@
-/* ==========================================================
-   Vista · INFORMACIÓN Y CAMPAÑAS (Módulo en desarrollo)
-   La estructura base (.wip) está en main.css; aquí van los
-   ajustes propios de esta vista. Se ampliará con su módulo.
-   ========================================================== */
-.wip--informacion-campanas .wip__card {
-  border-top: 0.25rem solid var(--color-primary);
-}

@@ -32,7 +32,7 @@ const routes = [
   {
     path: "/informacion-campanas",
     title: "Información y Campañas",
-    roles: [ROLES.SUPERVISOR],
+    // Visible para ambos roles; las acciones de edición solo para Supervisor
     load: () => import("./views/InformacionCampanasView.js"),
   },
 ];
