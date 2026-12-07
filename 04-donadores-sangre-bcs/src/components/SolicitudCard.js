@@ -6,14 +6,35 @@
 //                  "Meta cubierta" con "Marcar como completada" y "Editar paciente".
 //   "pendiente"  → por revisar: insignia "Pendiente de revisión" y botón "Revisar solicitud".
 //   "previa"     → vista previa sin acciones.
+// Todas las variantes muestran "Puede recibir de: …" (matriz ABO/Rh de
+// utils/compatibilidadSangre.js) y "✓ Compatible contigo" según "Mi sangre".
 // La tarjeta nunca muestra el teléfono ni el comprobante: esos datos solo
 // aparecen en el panel de detalle del supervisor (SolicitudDetalle.js).
 import { ICONS } from "./icons.js";
 import UnidadesStepper, { metaCubiertaBadge } from "./UnidadesStepper.js";
 import { URGENCIAS } from "../utils/constants.js";
 import { escapeHtml } from "../utils/format.js";
+import { textoRecibeDe, relacionDonante } from "../utils/compatibilidadSangre.js";
+import { getPreferencias } from "../services/alertasService.js";
 
-export default function SolicitudCard(s, { variante = "publica" } = {}) {
+/**
+ * Línea "Puede recibir de: …" y, si el tipo elegido en "Mi sangre" puede
+ * donarle a este paciente, el indicador verde "✓ Compatible contigo".
+ */
+function lineaCompatibilidad(s, miSangre) {
+  const relacion = relacionDonante(miSangre, s.tipoSangre);
+  const indicador = relacion
+    ? `<span class="compat-badge" title="${relacion === "exacta" ? "Mismo tipo que el tuyo" : `Tu tipo ${escapeHtml(miSangre)} es compatible`}">${ICONS.check}Compatible contigo</span>`
+    : "";
+  return `
+    <p class="solicitud-card__compat">
+      ${ICONS.droplet}
+      <span><span class="solicitud-card__compat-label">Puede recibir de:</span> <strong>${escapeHtml(textoRecibeDe(s.tipoSangre))}</strong></span>
+      ${indicador}
+    </p>`;
+}
+
+export default function SolicitudCard(s, { variante = "publica", miSangre = getPreferencias().tipoSangre } = {}) {
   const critica = s.urgencia === "critica";
   const urgencia = URGENCIAS[s.urgencia]?.etiqueta ?? "";
   const titleId = `solicitud-${escapeHtml(s.id)}-titulo`;
@@ -57,6 +78,8 @@ export default function SolicitudCard(s, { variante = "publica" } = {}) {
       <h3 class="solicitud-card__hospital" id="${titleId}">${escapeHtml(s.hospital)}</h3>
 
       <p class="solicitud-card__patient">${ICONS.user}<span>Paciente: ${escapeHtml(s.paciente)}</span></p>
+
+      ${lineaCompatibilidad(s, miSangre)}
 
       <p class="solicitud-card__place">${ICONS.mapPin}<span>${escapeHtml(s.municipio)}</span></p>
 

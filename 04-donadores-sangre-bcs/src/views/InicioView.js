@@ -23,6 +23,7 @@ import { takeFlash } from "../utils/flash.js";
 // Filtros y pestaña viven en la URL (?municipio=…&tipo=…&vista=pendientes).
 
 const state = { activas: [], pendientes: [], vista: "activas", filtros: { municipio: "", tipo: "" } };
+let quitarEscuchaPreferencias = null; // evita acumular listeners al volver a Inicio
 
 function leerUrl(query) {
   const municipio = query.get("municipio") ?? "";
@@ -197,6 +198,14 @@ export function afterRender(root) {
     aviso.textContent = mensaje;
     aviso.hidden = false;
   };
+
+  // "Mi sangre" cambió en el header → repinta los indicadores "Compatible contigo"
+  quitarEscuchaPreferencias?.();
+  const alCambiarPreferencias = () => {
+    if (vista.isConnected) grid.innerHTML = renderGrid();
+  };
+  window.addEventListener("alertas:preferencias", alCambiarPreferencias);
+  quitarEscuchaPreferencias = () => window.removeEventListener("alertas:preferencias", alCambiarPreferencias);
 
   // Mensaje que dejó otra vista antes de volver (p. ej. "Cambios guardados")
   const flash = takeFlash();

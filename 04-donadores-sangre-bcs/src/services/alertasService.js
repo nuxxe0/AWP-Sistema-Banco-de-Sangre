@@ -6,8 +6,9 @@
 //   dona-bcs:alertas   → [{ id, clave, tipo, titulo, texto, url, creadaEn, leida }]
 //
 // Se genera una alerta cuando:
-//   - el Supervisor VERIFICA una solicitud cuyo paciente puede recibir sangre
-//     del tipo elegido (compatibilidad de glóbulos rojos);
+//   - el Supervisor VERIFICA una solicitud y el tipo elegido en "Mi sangre"
+//     está en la lista RECIBE_DE del paciente (glóbulos rojos). Ej.: quien
+//     elige A+ recibe avisos de pacientes A+ y AB+, nunca de O- o B+;
 //   - el Supervisor publica una CAMPAÑA nueva.
 // En ambos casos se respeta el municipio elegido ("" = todos).
 //
@@ -19,24 +20,14 @@
 import { api, isApiEnabled } from "./apiClient.js";
 import { TIPOS_SANGRE, MUNICIPIOS, URGENCIAS } from "../utils/constants.js";
 import { fechaLegible, hora12 } from "../utils/fechas.js";
+import { puedeDonarA, relacionDonante } from "../utils/compatibilidadSangre.js";
 
 const PREF_KEY = "dona-bcs:mi-sangre";
 const ALERTAS_KEY = "dona-bcs:alertas";
 const MAX_ALERTAS = 30;
 
-/** Tipo del DONADOR → tipos de PACIENTE que pueden recibir sus glóbulos rojos. */
-export const PUEDE_DONAR_A = Object.freeze({
-  "O-": ["O-", "O+", "A-", "A+", "B-", "B+", "AB-", "AB+"],
-  "O+": ["O+", "A+", "B+", "AB+"],
-  "A-": ["A-", "A+", "AB-", "AB+"],
-  "A+": ["A+", "AB+"],
-  "B-": ["B-", "B+", "AB-", "AB+"],
-  "B+": ["B+", "AB+"],
-  "AB-": ["AB-", "AB+"],
-  "AB+": ["AB+"],
-});
-
-export const esCompatible = (donante, paciente) => Boolean(PUEDE_DONAR_A[donante]?.includes(paciente));
+// La matriz ABO/Rh vive en un solo lugar: utils/compatibilidadSangre.js
+export const esCompatible = puedeDonarA;
 
 /* ───────────── Almacenamiento ───────────── */
 
@@ -145,11 +136,11 @@ export function marcarTodasLeidas() {
   emitir("alertas:cambio");
 }
 
-function agregarAlerta({ clave, tipo, titulo, texto, url }) {
+function agregarAlerta({ clave, tipo, titulo, texto, url, relacion = null }) {
   const alertas = getAlertas();
   if (alertas.some((a) => a.clave === clave)) return null; // no duplicar la misma alerta
   const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-  const alerta = { id, clave, tipo, titulo, texto, url, creadaEn: new Date().toISOString(), leida: false };
+  const alerta = { id, clave, tipo, relacion, titulo, texto, url, creadaEn: new Date().toISOString(), leida: false };
   guardar(ALERTAS_KEY, [alerta, ...alertas].slice(0, MAX_ALERTAS));
   emitir("alertas:cambio");
   mostrarNotificacionNativa(alerta);
@@ -166,14 +157,19 @@ function agregarAlerta({ clave, tipo, titulo, texto, url }) {
 export function alertarSolicitudVerificada(s) {
   try {
     const { tipoSangre, municipio } = getPreferencias();
-    if (!s || !tipoSangre || !esCompatible(tipoSangre, s.tipoSangre)) return null;
+    // ¿Mi tipo está en la lista de los que el paciente puede recibir?
+    const relacion = s ? relacionDonante(tipoSangre, s.tipoSangre) : null;
+    if (!relacion) return null;
     if (municipio && s.municipio !== municipio) return null;
-    const mismoTipo = s.tipoSangre === tipoSangre;
+    const detalle = relacion === "exacta" ? `coincide con tu tipo ${tipoSangre}` : `compatible con tu tipo ${tipoSangre}`;
+    // Título + cuerpo se leen como:
+    // "Urgencia crítica en Hospital …: Paciente AB+ necesita sangre (compatible con tu tipo A+)"
     return agregarAlerta({
       clave: `solicitud-${s.id}`,
       tipo: "solicitud",
-      titulo: `Se necesita sangre ${s.tipoSangre}${mismoTipo ? "" : ` · compatible con tu ${tipoSangre}`}`,
-      texto: `${URGENCIAS[s.urgencia]?.etiqueta ?? "Solicitud verificada"} · ${s.hospital}, ${s.municipio}`,
+      relacion,
+      titulo: `${URGENCIAS[s.urgencia]?.etiqueta ?? "Solicitud verificada"} en ${s.hospital}`,
+      texto: `Paciente ${s.tipoSangre} necesita sangre (${detalle}) · ${s.municipio}`,
       url: `/?tipo=${encodeURIComponent(s.tipoSangre)}`,
     });
   } catch (error) {
