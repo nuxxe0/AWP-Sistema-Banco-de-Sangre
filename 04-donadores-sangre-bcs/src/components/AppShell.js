@@ -2,8 +2,10 @@
 // - Marca el enlace activo de la navegación (mismos 3 enlaces en ambos roles).
 // - Controla el botón píldora que alterna entre Usuario y Supervisor.
 // - Monta "Mi sangre" y la campana de alertas (HeaderAlertas.js).
+// - Muestra el aviso "Modo sin conexión" (ConexionBanner.js).
 import { getRole, setRole, ROLES } from "../services/roleService.js";
 import { mountHeaderAlertas } from "./HeaderAlertas.js";
+import { mountConexionBanner } from "./ConexionBanner.js";
 
 const ROLE_LABEL = { [ROLES.USUARIO]: "Usuario", [ROLES.SUPERVISOR]: "Supervisor" };
 
@@ -35,4 +37,5 @@ export function mountAppShell() {
   window.addEventListener("role:change", syncRole);
   syncRole();
   mountHeaderAlertas(document.querySelector("[data-header-alertas]"));
+  mountConexionBanner();
 }

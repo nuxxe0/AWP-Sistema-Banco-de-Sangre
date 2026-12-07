@@ -223,12 +223,14 @@ async function mostrarNotificacionNativa(alerta) {
     tag: alerta.clave,
     icon: `${import.meta.env.BASE_URL}icons/icon-192.png`,
     badge: `${import.meta.env.BASE_URL}icons/icon-192.png`,
-    data: { url: alerta.url },
+    // El SW lo lee en "notificationclick" para enfocar/abrir la app y marcar la alerta
+    data: { url: alerta.url, alertaId: alerta.id },
   };
   try {
-    // Con service worker (PWA instalada / Android): ServiceWorkerRegistration.showNotification
+    // Preferido: Service Worker activo (public/sw.js) → registration.showNotification.
+    // Funciona también en la PWA instalada y en Android, donde new Notification no existe.
     const registro = await navigator.serviceWorker?.getRegistration?.();
-    if (registro) {
+    if (registro?.active) {
       await registro.showNotification(alerta.titulo, opciones);
       return;
     }

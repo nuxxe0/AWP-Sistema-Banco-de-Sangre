@@ -8,6 +8,7 @@ import "./styles/header-alertas.css";
 
 import Router from "./router/router.js";
 import { mountAppShell, setActiveLink } from "./components/AppShell.js";
+import { registrarServiceWorker } from "./pwa.js";
 
 const APP_NAME = "Dona BCS";
 
@@ -46,3 +47,6 @@ window.addEventListener("route:change", (event) => {
 
 mountAppShell();
 new Router(routes, document.getElementById("app-content"), { notFound }).init();
+
+// PWA: instalable y disponible sin conexión (public/sw.js)
+registrarServiceWorker();

@@ -1,17 +1,29 @@
 import { defineConfig } from "vite";
 
-// appType "spa" (valor por defecto) hace que el servidor de desarrollo
-// devuelva index.html en rutas como /registrar-paciente, así el router
-// con History API funciona también al recargar.
+// Solo en `npm run build`: genera dist/precache-manifest.json con todos los
+// JS/CSS/imágenes de la compilación (incluidas las vistas que se cargan bajo
+// demanda). public/sw.js lo descarga al instalarse para que la app abra
+// completa sin conexión desde la primera visita.
+function precacheManifest() {
+  return {
+    name: "dona-bcs-precache-manifest",
+    apply: "build",
+    generateBundle(_opciones, bundle) {
+      const archivos = Object.values(bundle)
+        .map((salida) => salida.fileName)
+        .filter((nombre) => !nombre.endsWith(".map") && nombre !== "index.html")
+        .map((nombre) => `/${nombre}`);
+      this.emitFile({
+        type: "asset",
+        fileName: "precache-manifest.json",
+        source: JSON.stringify({ version: Date.now(), archivos }, null, 2),
+      });
+    },
+  };
+}
+
 export default defineConfig({
   appType: "spa",
-  server: {
-    // En Windows "localhost" puede resolverse solo a IPv6 (::1) y el
-    // navegador no conecta por IPv4. Fijamos 127.0.0.1 para que ambas
-    // direcciones (localhost y 127.0.0.1) funcionen.
-    host: "127.0.0.1",
-    port: 5173,
-    strictPort: false, // si 5173 está ocupado, usa el siguiente libre
-    open: true,
-  },
+  plugins: [precacheManifest()],
+  server: { host: "127.0.0.1", port: 5173, strictPort: false, open: true },
 });

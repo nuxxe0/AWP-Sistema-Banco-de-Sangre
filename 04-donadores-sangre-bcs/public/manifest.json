@@ -2,17 +2,25 @@
   "id": "/",
   "name": "Dona BCS — Red de donadores de sangre",
   "short_name": "Dona BCS",
-  "description": "Solicitudes urgentes de sangre y donadores voluntarios en Baja California Sur.",
+  "description": "Solicitudes urgentes de sangre, campañas y donadores voluntarios en Baja California Sur.",
   "lang": "es-MX",
+  "dir": "ltr",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f8f9fb",
-  "theme_color": "#b91c1c",
+  "orientation": "any",
+  "background_color": "#F8FAFC",
+  "theme_color": "#B91C1C",
+  "categories": ["health", "medical", "social"],
   "icons": [
     { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "/icons/icon-maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
-    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Registrar paciente", "url": "/registrar-paciente", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Información y Campañas", "url": "/informacion-campanas", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
   ]
 }
